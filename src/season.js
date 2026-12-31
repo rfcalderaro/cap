@@ -3,7 +3,8 @@ import {youth,newCoach} from './world.js';
 import {N,ROUNDS,MOVE,TURNS,PRE,FIRST,WINDOW} from './config.js';
 import {autoLineup,squadStrength,pickLineup} from './lineup.js';
 import {createMatch,playAll} from './match.js';
-import {growWeek,fairWage,POS,trainSession,canTrain,SESSIONS,STOCK} from './players.js';
+import {growWeek,fairWage,POS} from './players.js';
+import {trainClub} from './train.js';
 import {PERS,DEPTH,MAX_SQUAD,buildIndex,aiWindow,offersFor,endLoans,move,starters,wageDemand} from './market.js';
 import {weekly,prize,idleTax,fansStep,revenue,fixed,upgradeCost,stadCost} from './finance.js';
 import {news} from './news.js';
@@ -50,12 +51,11 @@ export function week(w,{onMatch=null}={}){
       const d=m.s[0].goals-m.s[1].goals,gap=H.str-A.str;if((d>0&&gap<-9)||(d<0&&gap>9))news(w,'upset',{win:d>0?h:a,lose:d>0?a:h,sc:[m.s[0].goals,m.s[1].goals]})}
     if(rd===Math.floor(ROUNDS/3)||rd===Math.floor(ROUNDS*2/3))for(const c of w.clubs)reviewCoach(w,c,.45);
   }
-  for(const c of w.clubs){const foc=c.focus??1;let left=rd<0?0:SESSIONS;if(c.human&&rd>=0){w.extra=(w.extra||0)+SESSIONS;left=Math.max(0,w.extra-STOCK);w.extra-=left}
-    c.squad.filter(p=>p.age<27&&canTrain(p)).sort((a,b)=>b.pot-b.s-a.pot+a.s).slice(0,left).forEach(p=>trainSession(p,ROUNDS));
+  for(const c of w.clubs){const foc=c.focus??1;trainClub(w,c);
     for(const p of c.squad){growWeek(p,c.train,c.coach?.skill??50,foc,p.wkm||0,r,W);
       p.en=Math.min(100,p.en+(100-p.en)*.4+8-2*foc);if(p.inj)p.inj--;if(p.ban)p.ban--;
-      p.mo+=((p.wkm?62:c.squad.indexOf(p)>18||p.age<21?55:44)-p.mo)*.08;p.wkm=0;p.ses=0;if(c.human){(p.h??=[]).push(+p.s.toFixed(2));if(p.h.length>120)p.h=p.h.filter((_,i)=>i%2)}}}
-  w.week++;
+      p.mo+=((p.wkm?62:c.squad.indexOf(p)>18||p.age<21?55:44)-p.mo)*.08;p.wkm=0;if(c.human){(p.h??=[]).push(+p.s.toFixed(2));if(p.h.length>120)p.h=p.h.filter((_,i)=>i%2)}}}
+  w.week++;w.tick=(w.tick||0)+1;
 }
 // Amistosos: contam como ritmo de jogo e cansam menos; a partida do jogador é disputada de verdade.
 export function friendlyRival(w,c){const o=w.leagues[c.cc].flat().filter(i=>i!==c.id&&Math.abs(club(w,i).str-c.str)<7);return club(w,o[(w.season*31+w.week*7+c.id)%o.length]||w.leagues[c.cc].flat().find(i=>i!==c.id))}

@@ -8,11 +8,11 @@ startSeason(w);for(let i=0;i<10;i++)week(w);const a=load(save(w)),b=load(save(w)
 for(let i=0;i<8;i++)week(w);const T=x=>JSON.stringify(x.tables);assert.equal(T(a),T(w),'save/load muda o jogo');
 console.log('ok');
 // clube humano: 3 temporadas com escalação e propostas
-import {offersFor,acceptOffer,userBid,askPrice,willing,loanOut,starters} from '../src/market.js';import {canTrain,trainSession,marketValue} from '../src/players.js';
+import {offersFor,acceptOffer,userBid,askPrice,willing,loanOut,starters} from '../src/market.js';import {marketValue} from '../src/players.js';import {fillSpots,choose,candidates,lock,boost,stats,DAY,SPOTS} from '../src/train.js';
 {const w=createWorld(11,{human:{name:'Teste',city:'Natal'}}),me=w.clubs.find(c=>c.human);assert.equal(me.div,3);me.tactic={form:'4-4-2',ment:0};let sold=0,bought=0,offers=0,pos=[];
 for(let s=0;s<3;s++){startSeason(w);while(w.week<weeks(w)){week(w);if(w.week<=47){me.squad.filter(p=>starters(me,p.pos).indexOf(p)>=3).forEach(p=>p.listed=1);offers+=w.inbox.length;for(const o of[...w.inbox])if(o.cash>marketValue(w.players.get(o.p))*.9&&acceptOffer(w,me,o))sold++;
  const c=[...w.players.values()].filter(p=>p.club!==me.id&&!p.loan&&!(w.clubs[p.club-1]?.human)&&p.s>me.str&&willing(me,p)).slice(0,40);for(const p of c){const from=w.clubs[p.club-1],k=from?askPrice(w,from,p)*1.1:0;if(k<me.cash*.5&&me.squad.length<27&&p.age<30){if(userBid(w,me,p,[],Math.round(k)).ok){bought++;break}}}}
- me.squad.filter(canTrain).sort((a,b)=>b.pot-b.s-a.pot+a.s).slice(0,3).forEach(trainSession);for(const p of me.squad)if(p.ct===w.season&&w.week===weeks(w)-2)p.ct+=2}
+ fillSpots(w,me);for(const p of me.squad)if(p.ct===w.season&&w.week===weeks(w)-2)p.ct+=2}
  const {endSeason}=await import('../src/season.js');const r=endSeason(w);check2(w);pos.push(me.hist.at(-1).d+1+'ª/'+me.hist.at(-1).pos)}
 function check2(w){const seen=new Set;for(const c of w.clubs)for(const p of c.squad){assert(!seen.has(p.id));seen.add(p.id);assert.equal(p.club,c.id)}}
 console.log('humano ok',{offers,sold,bought,pos:pos.join(' '),cash:(me.cash/1e6).toFixed(1),el:me.squad.length})}
@@ -20,3 +20,10 @@ console.log('humano ok',{offers,sold,bought,pos:pos.join(' '),cash:(me.cash/1e6)
 import {advance,SLOT} from '../src/idle.js';
 {const w=createWorld(5,{human:{name:'Idle',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};startSeason(w);const t=1e12;w.next=t;let r=advance(w,me,t-1);assert.equal(r.n,0);r=advance(w,me,t+SLOT*2.5);assert.equal(r.n,3);assert.equal(w.next,t+SLOT*3);assert.equal(r.w+r.d+r.l,3);
 r=advance(w,me,t+SLOT*340);assert.equal(w.season,2);assert.equal(r.seasons.length,1);assert(me.squad.length>=16&&me.squad.length<=31,me.squad.length);console.log('idle ok',r.seasons,me.squad.length)}
+
+// treino: 3 vagas, troca 1x por dia, esmeralda adianta 1 dia
+{const w=createWorld(9,{human:{name:'Tr',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};w.gems=5;startSeason(w);
+for(const p of me.squad){const s=stats(p);assert(Math.max(...s)-Math.min(...s)<=4.01);assert(Math.abs(s.reduce((a,b)=>a+b)/5-p.s)<.01)}
+assert.equal(fillSpots(w,me).length,SPOTS);assert(!choose(w,me,candidates(me)[0]));const a=me.trn[0].p,c=candidates(me)[0];assert(choose(w,me,c,a));const s0=c.s;week(w);
+assert(lock(w,me.trn[0])===DAY-1&&!choose(w,me,candidates(me)[0],c.id));for(let i=1;i<DAY;i++)week(w);assert.equal(lock(w,me.trn[0]),0);const s1=c.s;assert(s1>s0);
+const b=boost(w,me,c.id);assert(b.g>0&&w.gems===4&&!boost(w,me,c.id)&&lock(w,me.trn[0])===0);assert(Math.abs(stats(c).reduce((a,b)=>a+b)/5-c.s)<.05);console.log('treino ok',{dia:(s1-s0).toFixed(2),adiantar:b.g.toFixed(2),pot:(c.pot-c.s).toFixed(1)})}

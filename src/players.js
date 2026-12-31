@@ -43,10 +43,3 @@ export function growWeek(p,training,coach,focus,play,r,weeks){
   p.s=clamp(p.s+(d+r.norm(0,1.1)*Math.sqrt(weeks)*.35)/weeks,15,97);
 }
 
-// Treino individual: 1 sessão por rodada da liga para todos os clubes. O jogador acumula até STOCK; o que passar, o assistente usa.
-export const SESSIONS=1,STOCK=12;
-export function trainSession(p,rounds=156){
-  const a=p.pos==='GK'?p.age-3:p.age,g=Math.min(.25,Math.max(0,p.pot-p.s)*.012)*(a<23?1:a<27?.75:a<30?.45:.2)*90/rounds;
-  p.s+=g;p.en=Math.max(20,p.en-4);p.ses=(p.ses||0)+1;return g;
-}
-export const canTrain=p=>!p.inj&&(p.ses||0)<3&&p.en>=40&&p.pot-p.s>.3;

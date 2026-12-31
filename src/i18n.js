@@ -4,6 +4,7 @@ pos:{GK:'GOL',CB:'ZAG',FB:'LAT',DM:'VOL',AM:'MEI',FW:'ATA'},posn:{GK:'Goleiro',C
 trait:{finisher:'Finalizador',speedster:'Velocista',header:'Cabeceador',playmaker:'Garçom',wall:'Muralha',freekick:'Batedor de falta',engine:'Motorzinho',leader:'Líder',clutch:'Decisivo',glass:'Frágil',professional:'Profissional'},
 pers:{offensive:'Ofensivo',defensive:'Retranqueiro',youth:'Formador de jovens',spender:'Gastador',thrifty:'Econômico'},
 ment:['Defensiva','Equilibrada','Ofensiva'],focus:['Leve','Normal','Forte'],
+stat:['Velocidade','Passe','Chute','Defesa','Físico'],statGK:['Reflexo','Passe','Saída do gol','Posição','Físico'],
 tab:{home:'Clube',squad:'Elenco',train:'Treino',market:'Mercado',world:'Mundo'},
 why:{player:'O jogador não quer: seu time ainda é fraco para ele, ou há estrangeiros demais (máximo 7).',squad:'O clube não libera: ficaria sem jogadores na posição.',low:'Proposta muito baixa.',full:'Elenco cheio (máximo 28).',cash:'Falta dinheiro em caixa.',moved:'Ele já mudou de clube nesta janela.'},
 goal:['GOL! {p} não perdoa!','GOL! {p} manda para a rede!','GOL! Que finalização de {p}!','GOL! {p} aparece na hora certa!','É GOL! {p} balança a rede!'],as:' Passe de {a}.',

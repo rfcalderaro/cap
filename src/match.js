@@ -1,4 +1,4 @@
-import {eff} from './lineup.js';
+import {eff} from './lineup.js';import {attrs} from './train.js';
 // Motor minuto a minuto. É o mesmo para partidas entre IAs e para a do jogador, sem bônus para ninguém.
 // lineup: {form, xi:[{p,slot}], bench:[p], ment:-1|0|1}
 const W={att:{GK:0,CB:.1,FB:.45,DM:.4,AM:1.2,FW:1.7},mid:{GK:0,CB:.2,FB:.5,DM:1.3,AM:1.2,FW:.2},def:{GK:0,CB:1.7,FB:1.1,DM:1,AM:.2,FW:.05}};
@@ -35,9 +35,9 @@ export function step(m,auto=[true,true]){
   for(let i=0;i<2;i++){
     const A=m.s[i],B=m.s[1-i];
     if(r.chance(xgMin(A,B)*3.3)){ // chance criada; ~30% vira gol
-      const sh=r.weighted(A.xi,x=>SHOT[x.slot]*Math.exp((x.p.s-60)*.02)*(has(x.p,'finisher')?1.2:1)),p=sh.p;A.shots++;
+      const sh=r.weighted(A.xi,x=>SHOT[x.slot]*Math.exp((x.p.s-60)*.02)*Math.exp(attrs(x.p)[2]*.03)*(has(x.p,'finisher')?1.2:1)),p=sh.p;A.shots++;
       const late=m.min>75&&has(p,'clutch')?.04:0,skill=.303*Math.exp(.012*(eff(p,sh.slot)-B.gk))+(has(p,'finisher')?.025:0)+late;
-      if(r.next()<skill){A.goals++;let as=null;if(r.chance(.7)&&A.xi.length>1)as=r.weighted(A.xi.filter(x=>x!==sh),x=>PASS[x.slot]*(has(x.p,'playmaker')?1.3:1)).p;m.ev.push({t:'goal',min:m.min,i,p,as})}
+      if(r.next()<skill){A.goals++;let as=null;if(r.chance(.7)&&A.xi.length>1)as=r.weighted(A.xi.filter(x=>x!==sh),x=>PASS[x.slot]*Math.exp(attrs(x.p)[1]*.03)*(has(x.p,'playmaker')?1.3:1)).p;m.ev.push({t:'goal',min:m.min,i,p,as})}
       else m.ev.push({t:r.chance(.5)?'save':'miss',min:m.min,i,p});
     }
     if(r.chance(.021)&&A.xi.length){const k=r.int(0,A.xi.length-1),x=A.xi[k];
