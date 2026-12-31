@@ -1,0 +1,11 @@
+
+.splash{position:fixed;inset:0;display:grid;place-items:center;background:#101113;z-index:9;cursor:pointer;border:0;padding:0;width:100%}
+.splash svg{width:min(56vw,380px);overflow:visible}
+.splash path{stroke-dasharray:1 2;stroke-dashoffset:1.2;animation:draw .5s cubic-bezier(.6,0,.2,1) forwards}
+.c{animation-delay:.5s!important}.a{animation-delay:.6s!important}.as{animation-delay:.72s!important}.p{animation-delay:.7s!important}.ps{animation-delay:.82s!important}.x{animation-delay:.95s!important;animation-duration:.25s!important}
+.ball{transform-box:fill-box;transform-origin:50% 100%;animation:drop .95s both}
+.splash.out{animation:out .35s ease-in forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drop{0%{transform:translateY(-420px);animation-timing-function:cubic-bezier(.5,0,1,.6)}38%{transform:none;animation-timing-function:ease-out}42%{transform:scale(1.3,.7)}62%{transform:translateY(-70px);animation-timing-function:ease-in}82%{transform:none}87%{transform:scale(1.18,.82)}100%{transform:none}}
+@keyframes out{to{transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){.splash path,.ball,.splash.out{animation:none;stroke-dashoffset:0}}
