@@ -1,5 +1,5 @@
 import fs from 'fs';import {crestSvg} from '../src/crest.js';import {COUNTRIES} from '../data/countries.js';
-const D=[1,2,3,4].map(s=>JSON.parse(fs.readFileSync(`/tmp/w${s}.json`))),d=D[0],C=new Map(d.clubs.map(c=>[c.id,c])),L=d.log;
+const D=[1,2,3].map(s=>JSON.parse(fs.readFileSync(`/tmp/w${s}.json`))),d=D[0],C=new Map(d.clubs.map(c=>[c.id,c])),L=d.log;
 const st=(d,cc)=>{const q=d.log.map(l=>l.champs[cc]),n={};q.forEach(x=>n[x]=(n[x]||0)+1);let s=1,m=1;for(let i=1;i<q.length;i++){s=q[i]===q[i-1]?s+1:1;m=Math.max(m,s)}const e=Object.entries(n).sort((a,b)=>b[1]-a[1]);return{q,e,m,cl:new Map(d.clubs.map(c=>[c.id,c]))}};
 const br=st(d,'BR'),fee=L.map(l=>+(l.fee/1e6).toFixed(2));
 const ccs=Object.keys(L[0].champs);
@@ -24,15 +24,15 @@ main{max-width:1100px;margin:auto;padding:40px 16px 64px}h1{font-size:clamp(32px
 svg.c{width:100%;height:240px;display:block;overflow:visible}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:14px;color:var(--mut);font-weight:500}
 .scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;display:none;z-index:5}
 @media(max-width:700px){.k{grid-template-columns:1fr 1fr}}</style></head><body><main>
-<h1>${br.e.length} campeões diferentes em 50 temporadas</h1><p>Simulação só com IAs, 196 clubes e 6 países ao mesmo tempo. Estes são os campeões do Brasil, ano a ano.</p>
+<h1>${br.e.length} campeões diferentes em 50 temporadas</h1><p>Simulação só com IAs, 196 clubes e 6 países ao mesmo tempo, com temporada de 7 dias e 156 rodadas de liga. Estes são os campeões do Brasil, ano a ano.</p>
 <div class="t">${br.q.map((x,i)=>`<div title="Temporada ${i+1}: ${C.get(x).name}">${crestSvg(C.get(x).crest,36)}${i+1}</div>`).join('')}</div>
 <div class="k"><div><b>${br.m}</b><span>títulos seguidos, no máximo, no Brasil</span></div><div><b>${br.e[0][1]} de 50</b><span>títulos do maior campeão brasileiro</span></div><div><b>${pct((dec[4]/dec[2]-1)*100)}</b><span>preço médio entre as temporadas 21–30 e 41–50</span></div><div><b>${up[0]} de 14</b><span>clubes da 4ª divisão chegaram à 1ª</span></div></div>
 <h2>Há clubes grandes, mas ninguém manda para sempre</h2><p>Títulos da 1ª divisão do Brasil por clube.</p>
 <div class="b">${br.e.map(([id,n])=>`${crestSvg(C.get(+id).crest,22)}<span>${C.get(+id).name}</span><u><i style="width:${n/br.e[0][1]*100}%"></i>${n}</u>`).join('')}</div>
 <h2>Os preços sobem no começo e depois se estabilizam</h2><p>Preço médio de uma transferência paga, em milhões. A média por década foi ${dec.map(n1).join(', ')}.</p><svg class="c" id="fee" role="img" aria-label="Preço médio por temporada"></svg>
 <h2>Dá para sair de baixo</h2><p>${cl.name}, de ${cl.city}, começou na 4ª divisão e chegou ao ${best}º lugar geral. A linha mostra a posição entre os 56 clubes do Brasil.</p><svg class="c" id="up" role="img" aria-label="Posição geral por temporada"></svg>
-<h2>As outras ligas também giram</h2><p>Repeti tudo em 4 mundos diferentes. O pior caso foi ${worst} títulos seguidos, e o maior campeão somou ${maxT} em 50.</p>
-<div class="scroll"><table><thead><tr><th class="name">Liga<th>Campeões<th>Maior campeão<th>Maior sequência<th>Campeões nos 4 mundos</tr></thead><tbody>${rows}</tbody></table></div>
+<h2>As outras ligas também giram</h2><p>Repeti tudo em 3 mundos diferentes. O pior caso foi ${worst} títulos seguidos, e o maior campeão somou ${maxT} em 50.</p>
+<div class="scroll"><table><thead><tr><th class="name">Liga<th>Campeões<th>Maior campeão<th>Maior sequência<th>Campeões nos 3 mundos</tr></thead><tbody>${rows}</tbody></table></div>
 <h2>O mundo está vivo</h2><p>Neste mundo houve ${T(L.reduce((t,l)=>t+l.n,0))} transferências pagas, ${T(L.reduce((t,l)=>t+l.swaps,0))} trocas de jogadores, ${T(L.reduce((t,l)=>t+l.loans,0))} empréstimos e ${T(L.reduce((t,l)=>t+l.sacked,0))} trocas de técnico. ${L.reduce((t,l)=>t+l.broke,0)} clubes quebraram.</p>
 <p>O que ainda não foi testado: um clube comandado por pessoa. A simulação só tem IAs.</p>
 </main><div id="tip"></div><script>{
