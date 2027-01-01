@@ -1,5 +1,5 @@
 // Login com Google e cópia do jogo na nuvem (Firestore). O jogo comprimido é dividido em partes de até 900 KB.
-import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close} from './app.js';
+import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close,signedIn} from './app.js';import {api} from './friends.js';import {isNative,googleToken} from './native.js';
 const PART=9e5,EVERY=5*60e3;
 export const pack=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 export const unpack=a=>new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -22,10 +22,11 @@ async function start(){
   };
   const c=window.capCloud={user:null,flush:j=>locked?Promise.resolve(false):flush(j),
     push(j){if(!auth.currentUser||locked)return;next=j;clearTimeout(timer);timer=setTimeout(()=>{const j=next;next=null;flush(j)},Math.max(0,last+EVERY-Date.now()))},
-    async login(){try{await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancelled/.test(e.code))toast('Não consegui entrar com o Google ('+(e.code||'erro')+').')}},
+    fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',auth.currentUser.uid.slice(0,8)+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
+    async login(){try{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||'erro')+').')}},
     logout:()=>F.signOut(auth)};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&next&&!locked){const j=next;next=null;clearTimeout(timer);flush(j)}});
   await ready;if(!info())document.querySelector('.create')&&(await import('./app.js')).redraw();
-  F.onAuthStateChanged(auth,u=>{c.user=u;if(u)sync().catch(e=>{console.error(e);toast('Não consegui acessar a nuvem. O jogo segue salvo no aparelho.')});else locked=true});
+  F.onAuthStateChanged(auth,u=>{c.user=u;if(u)sync().then(signedIn).catch(e=>{console.error(e);toast('Não consegui acessar a nuvem. O jogo segue salvo no aparelho.')});else locked=true});
 }
 start().catch(e=>console.error('nuvem',e));

@@ -1,5 +1,5 @@
 // Imagem do resultado para compartilhar.
-import {crestSvg} from './crest.js';
+import {crestSvg} from './crest.js';import {isNative,shareFile} from './native.js';
 const img=svg=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#fff" '))});
 const fit=(g,t,x,y,w,s,b=800)=>{do g.font=`${b} ${s}px Inter,system-ui,sans-serif`;while(g.measureText(t).width>w&&(s-=2)>18);g.fillText(t,x,y)};
 export async function resultImage({h,a,g:sc,pen,name,goals}){
@@ -11,6 +11,7 @@ export async function resultImage({h,a,g:sc,pen,name,goals}){
 }
 // Abre o compartilhar do aparelho; sem ele, baixa a imagem.
 export async function shareImage(blob,text){
+  if(isNative()){await shareFile(blob,'cap-resultado.png',text);return 'ok'}
   const f=new File([blob],'cap-resultado.png',{type:'image/png'});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text});return 'ok'}catch(e){if(e.name==='AbortError')return ''}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return 'down';
