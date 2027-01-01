@@ -1,7 +1,51 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cap! para Android</title>
-<meta name="description" content="Crie seu time de futebol e suba até a 1ª divisão."><meta name="theme-color" content="#101113"><link rel="icon" href="../brand/icone.svg">
-<meta property="og:title" content="Cap! para Android"><meta property="og:description" content="Crie seu time de futebol e suba até a 1ª divisão."><meta property="og:type" content="website"><meta property="og:url" content="https://rfcalderaro.github.io/cap/android/"><meta property="og:image" content="https://rfcalderaro.github.io/cap/brand/icone-512.png">
-<style>*{box-sizing:border-box}body{margin:0;background:#101113;color:#fff;font:19px/1.45 system-ui,Roboto,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:100%;max-width:440px;padding:24px 20px;text-align:center}img{width:112px;height:112px;border-radius:26px}h1{font-size:30px;line-height:1.15;margin:14px 0 20px}.b{display:block;background:#2fc26f;color:#101113;font-weight:800;font-size:22px;padding:18px;border-radius:16px;text-decoration:none}ol{list-style:none;padding:0;margin:24px 0;text-align:left;display:grid;gap:14px;counter-reset:n}li{counter-increment:n;display:flex;gap:14px;align-items:center}li:before{content:counter(n);flex:none;width:38px;height:38px;border-radius:19px;background:#1f2226;color:#2fc26f;font-weight:800;display:grid;place-items:center}p{margin:0}p a{color:#2fc26f}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head>
-<body><main><img src="../brand/icone-512.png" alt=""><h1>Crie seu time no Cap!</h1><a class="b" href="https://github.com/rfcalderaro/cap/releases/latest/download/Cap.apk">Baixar para Android</a>
-<ol><li><span>Toque em <b>Baixar</b> e abra o arquivo.</span></li><li><span>Se pedir, <b>permita</b> instalar apps desta fonte.</span></li><li><span>Se o Play Protect avisar, toque em <b>Mais detalhes</b> e <b>Instalar assim mesmo</b>.</span></li></ol>
-<p>Não tem Android? <a href="../">Jogue no navegador</a></p></main></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar o Cap! no Android</title>
+<meta name="description" content="Instale o Cap! pela Play Store em 2 passos. Grátis.">
+<meta property="og:title" content="Cap! Seu time de futebol"><meta property="og:description" content="Crie seu time e suba até a 1ª divisão"><meta property="og:image" content="https://rfcalderaro.github.io/cap/brand/icone-512.png">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="../brand/icone-192.png">
+<style>
+*{box-sizing:border-box;margin:0}body{min-height:var(--alto,100dvh);display:grid;align-content:center;justify-items:center;padding:40px 20px;background:#101113;color:#fff;font:500 17px/1.4 Inter,system-ui,sans-serif}
+main{width:100%;max-width:440px;display:grid;gap:14px;text-align:center}
+.logo{width:92px;height:92px;margin:0 auto;border-radius:24px}h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.sub{color:#c3c7cd;margin-bottom:10px}
+a.b{display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 20px;border-radius:20px;background:#26282c;color:#fff;text-decoration:none;text-align:left}a.b.pri{background:#fff;color:#101113}
+a.b svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}a.b b{display:block;font-size:19px;line-height:1.25}a.b small{display:block;font-size:15px;opacity:.75}
+a:focus-visible{outline:3px solid #2fc26f;outline-offset:3px}
+.cem{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;border-radius:16px;border:1px solid #33363b;font-weight:600;text-align:left}.cem svg{flex:none;width:28px;height:28px}
+.nota{font-size:15px;color:#a3a7ae}.pe{margin-top:10px;font-size:15px}.pe a{color:#c3c7cd;padding:8px}
+[hidden]{display:none!important}
+.n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2fc26f;color:#101113;font-style:normal;font-weight:800}
+</style>
+<script>
+// Celular com "Site para computador" ligado: a página abre com uns 980 px de largura e fica miúda no meio; aqui ela volta a preencher a tela
+(function () {
+  function ajusta() {
+    var z = document.documentElement.style, l = window.innerWidth, t = Math.min(screen.width, screen.height), dedo = window.matchMedia('(pointer:coarse)').matches && !window.matchMedia('(any-pointer:fine)').matches;
+    z.zoom = dedo && window.innerHeight > l && l > 700 && (t < 600 || /Linux x86_64|X11/.test(navigator.userAgent)) ? l / 412 : '';
+    z.setProperty('--alto', z.zoom ? window.innerHeight / z.zoom + 'px' : '100dvh');
+  }
+  ajusta(); addEventListener('resize', ajusta);
+})();
+</script>
+</head>
+<body>
+<main>
+<img class="logo" src="../brand/icone-192.png" alt="">
+<div><h1 data-en="Install on Android">Instalar no Android</h1><p class="sub" data-en="Use the same Google account as your phone">Use a mesma conta Google do celular</p></div>
+<a class="b pri" id="grupo" href="https://groups.google.com/g/cap-soccer-testers"><i class="n">1</i><span><b data-en="Join the group">Entrar no grupo</b><small data-en="Tap Join group, then come back here">Toque em Participar do grupo e volte aqui</small></span></a>
+<a class="b pri" id="loja" href="https://play.google.com/apps/testing/com.capfutebol.app"><i class="n">2</i><span><b data-en="Install from the Play Store">Instalar pela Play Store</b><small data-en="Accept the test, then install">Aceite o teste e instale</small></span></a>
+<p class="nota" data-en="Cap! is new and still in testing. Keeping it installed for 14 days helps it launch for everyone.">O Cap! é novo e está em teste. Ficar 14 dias com ele instalado ajuda o jogo a abrir para todos.</p>
+<p class="pe"><a id="apk" href="https://github.com/rfcalderaro/cap/releases/download/teste/Cap.apk" data-en="Didn't work? Download directly (APK)">Não deu certo? Baixe direto (APK)</a></p>
+</main>
+<script>
+var en = !/^pt/i.test(navigator.language || 'pt'), ua = navigator.userAgent, android = /Android/i.test(ua), dentro = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Threads|Barcelona|; wv\)/i.test(ua), $ = function (i) { return document.getElementById(i) };
+if (en) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.dataset.en; if (e.dataset.h) e.href = e.dataset.h }) }
+// Dentro do Instagram no Android, os botões já abrem no navegador do celular, onde o login e o download funcionam
+if (android && dentro) ['grupo', 'loja', 'apk'].forEach(function (i) { $(i).href = $(i).href.replace('https://', 'intent://') + '#Intent;scheme=https;end' });
+</script>
+</body>
+</html>
