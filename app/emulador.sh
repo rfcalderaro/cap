@@ -1,9 +1,14 @@
-# Abre o APK no emulador e guarda telas e registros.
+# Abre o APK no emulador, joga o começo e guarda telas e registros.
 set -x
+P=com.capfutebol.app.teste
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
-adb shell am start -W -n com.capfutebol.app.teste/com.capfutebol.app.MainActivity
-sleep 4; adb exec-out screencap -p > /tmp/tela1.png
-sleep 25; adb exec-out screencap -p > /tmp/tela2.png
-adb logcat -d | grep -iE 'capacitor|AndroidRuntime|chromium|firebase' | tail -300 > /tmp/log.txt
-adb shell pidof com.capfutebol.app.teste
+adb shell am start -W -n $P/com.capfutebol.app.MainActivity
+sleep 20; adb exec-out screencap -p > /tmp/tela1.png
+adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r')
+node emulador.mjs > /tmp/jogo.txt 2>&1
+adb exec-out screencap -p > /tmp/tela2.png
+adb shell dumpsys alarm | grep -c "$P" >> /tmp/jogo.txt
+adb logcat -d | grep -iE 'capacitor|AndroidRuntime|chromium|firebase|runner' | tail -400 > /tmp/log.txt
+adb shell pidof $P

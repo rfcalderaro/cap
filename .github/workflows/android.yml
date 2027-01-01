@@ -52,4 +52,4 @@ jobs:
           script: sh emulador.sh
       - name: Guardar telas
         if: always()
-        run: ls /tmp/tela*.png /tmp/log.txt 2>/dev/null | xargs -r gh release upload ci --clobber
+        run: ls /tmp/tela*.png /tmp/log.txt /tmp/jogo.txt 2>/dev/null | xargs -r gh release upload ci --clobber

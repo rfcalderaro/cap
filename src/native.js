@@ -1,11 +1,22 @@
 // Ponte com o app Android/iOS. No navegador, nada disto é carregado.
-import {tr} from './lang.js';import {alerts} from './alerts.js';
+import {tr} from './lang.js';import {alerts,future} from './alerts.js';
 export const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
 let M;const load=()=>M??=import('../vendor/native.js');
 const KEY='capAlerts';export const alertsOn=()=>{try{return localStorage[KEY]==='1'}catch{return false}};export const alertsAsked=()=>{try{return KEY in localStorage}catch{return true}};
 export async function setAlerts(on){const{LocalNotifications:N}=await load();if(on)on=(await N.requestPermissions()).display==='granted';try{localStorage[KEY]=on?'1':'0'}catch{}if(!on)await clear(N);return on}
 const clear=async N=>{const p=await N.getPending();if(p.notifications.length)await N.cancel({notifications:p.notifications.map(n=>({id:n.id}))})};
-let t;export function schedule(w,me){if(!isNative()||!alertsOn())return;clearTimeout(t);t=setTimeout(async()=>{try{const{LocalNotifications:N}=await load();await clear(N);const a=alerts(w,me);if(a.length)await N.schedule({notifications:a.map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:new Date(x.at),allowWhileIdle:true}}))})}catch(e){console.error(e)}},1500)}
+// Tipos de aviso: r = resultados, o = propostas, f = amigos, g = copa, treino e prêmios.
+export const wants=k=>{try{return localStorage[KEY+k]!=='0'}catch{return true}},want=(k,on)=>{try{localStorage[KEY+k]=on?'1':'0'}catch{}};
+// A simulação roda fora da tela (worker), para o jogo não travar.
+const ahead=j=>new Promise(ok=>{try{const k=new Worker(new URL('./future.js',import.meta.url),{type:'module'}),end=v=>{clearTimeout(m);k.terminate();ok(v)},m=setTimeout(()=>end([]),6e4);k.onmessage=e=>end(e.data);k.onerror=e=>{console.error('avisos',e.message);end([])};k.postMessage(j)}catch(e){console.error(e);ok([])}});
+let t,turn=0;export function schedule(w,me,j){if(!isNative()||!alertsOn())return;clearTimeout(t);const my=++turn;t=setTimeout(async()=>{try{
+  const a=alerts(w,me,Date.now(),wants);if(j&&(wants('r')||wants('o')))a.push(...future(w,me,await ahead(j),Date.now(),wants));if(my!==turn)return;
+  const{LocalNotifications:N}=await load();await clear(N);a.sort((x,y)=>x.at-y.at);
+  // O iPhone guarda no máximo 64 avisos.
+  const b=a.slice(0,60);if(b.length)await N.schedule({notifications:b.map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:new Date(x.at),allowWhileIdle:true}}))})}catch(e){console.error(e)}},1500)}
+// Liga dos amigos: com o app fechado, o próprio celular confere de tempos em tempos (app/www/amigos.js).
+let wf=0;export async function watchFriends(w,now){if(!isNative()||!now&&Date.now()-wf<10*6e4)return;wf=Date.now();try{const u=window.capCloud?.user,{BackgroundRunner:B}=await load(),on=u&&w?.fl?.length&&alertsOn()&&wants('f');
+  await B.dispatchEvent({label:'com.capfutebol.app.amigos',event:'guardar',details:on?{u:u.uid,k:u.refreshToken,l:w.fl.join(),t:JSON.stringify({in:tr('{n} entrou na liga'),out:tr('{n} saiu da liga'),lead:tr('{n} assumiu a liderança'),me:tr('Você assumiu a liderança!')})}:{u:''}})}catch(e){console.error('amigos',e)}}
 // O Google não aceita login dentro de app pela página; o app usa a tela de contas do celular.
 export async function googleToken(){const{FirebaseAuthentication:A}=await load(),r=await A.signInWithGoogle({skipNativeAuth:true});return r.credential}
 export async function shareText(text,url){text=tr(text);

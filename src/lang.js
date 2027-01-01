@@ -474,6 +474,22 @@ Detalhes|Details|Detalles
 Pular abertura|Skip intro|Saltar intro
 GOL!|GOAL!|¡GOL!
 , #, desde a temporada #.|, #, since season #.|, #, desde la temporada #.
+Jogador|Player|Jugador
+Computador|Computer|Computadora
+Resultado dos jogos|Match results|Resultados
+Liga dos amigos|Friends league|Liga de amigos
+Copa, treino e prêmios|Cup, training and prizes|Copa, entreno y premios
+Libere os avisos nos ajustes do celular.|Allow alerts in your phone settings.|Permite los avisos en los ajustes del móvil.
+Proposta nova|New offer|Oferta nueva
+# propostas novas|# new offers|# ofertas nuevas
+# oferece # por #|# offer # for #|# ofrece # por #
+# quer trocar por #|# want to swap for #|# quiere cambiar por #
+{n} entrou na liga|{n} joined the league|{n} entró en la liga
+{n} saiu da liga|{n} left the league|{n} salió de la liga
+{n} assumiu a liderança|{n} took the lead|{n} tomó el liderato
+Você assumiu a liderança!|You took the lead!|¡Tomaste el liderato!
+Montar|Build|Crear
+Pronto|Done|Listo
 Entre com Google|Sign in with Google|Entra con Google
 Seu time fica salvo e abre em outro celular.|Your team is saved and opens on any phone.|Tu equipo queda guardado y se abre en otro móvil.
 Ligue os avisos|Turn on alerts|Activa los avisos

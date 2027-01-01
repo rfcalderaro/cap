@@ -23,7 +23,7 @@ async function start(){
   const c=window.capCloud={user:null,flush:j=>locked?Promise.resolve(false):flush(j),
     push(j){if(!auth.currentUser||locked)return;next=j;clearTimeout(timer);timer=setTimeout(()=>{const j=next;next=null;flush(j)},Math.max(0,last+EVERY-Date.now()))},
     fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',auth.currentUser.uid.slice(0,8)+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
-    async login(){try{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||'erro')+').')}},
+    async login(){try{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||e.message||'erro')+').')}},
     logout:()=>F.signOut(auth)};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&next&&!locked){const j=next;next=null;clearTimeout(timer);flush(j)}});
   await ready;if(!info())document.querySelector('.wel')&&(await import('./app.js')).redraw();

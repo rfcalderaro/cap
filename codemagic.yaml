@@ -24,6 +24,9 @@ workflows:
           SCHEME=$(/usr/libexec/PlistBuddy -c 'Print :REVERSED_CLIENT_ID' ios/App/App/GoogleService-Info.plist)
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath /tmp/Cap.xcarchive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" GOOGLE_URL_SCHEME="$SCHEME" | xcbeautify
+          A=/tmp/Cap.xcarchive/Products/Applications/App.app
+          grep -rqa GIDSignIn "$A" || { echo 'Login do Google ficou fora do app'; exit 1; }
+          test -f "$A/GoogleService-Info.plist" && test -f "$A/public/amigos.js"
       - name: Assinar e enviar
         script: |
           set -e

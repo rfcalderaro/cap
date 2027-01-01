@@ -3,12 +3,40 @@
   "appName": "Cap!",
   "webDir": "www",
   "backgroundColor": "#101113",
-  "server": { "url": "https://rfcalderaro.github.io/cap/", "errorPath": "index.html" },
+  "server": {
+    "url": "https://rfcalderaro.github.io/cap/",
+    "errorPath": "index.html"
+  },
   "plugins": {
-    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] },
-    "LocalNotifications": { "smallIcon": "ic_aviso", "iconColor": "#2FC26F" }
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_aviso",
+      "iconColor": "#2FC26F"
+    },
+    "BackgroundRunner": {
+      "label": "com.capfutebol.app.amigos",
+      "src": "amigos.js",
+      "event": "amigos",
+      "repeat": true,
+      "interval": 30,
+      "autoStart": true
+    }
   },
   "experimental": {
-    "ios": { "spm": { "swiftToolsVersion": "6.1", "packageTraits": { "@capacitor-firebase/authentication": ["Google"] } } }
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageTraits": {
+          "@capacitor-firebase/authentication": [
+            "Google"
+          ]
+        }
+      }
+    }
   }
 }
