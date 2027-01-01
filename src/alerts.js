@@ -16,7 +16,7 @@ export function alerts(w,me,now=Date.now(),on=()=>true){
 export function future(w,me,list,now=Date.now(),on=()=>true){
   const o=[],nm=i=>w.clubs[i-1].name,hr=t=>{const h=new Date(t).getHours();return h>=8&&h<23};
   for(const x of list){const at=x.at+3*6e4;if(at<now+6e4||!hr(at))continue;
-    if(on('r'))o.push({id:1000+x.i,at,title:tr(x.res>0?'Vitória':x.res<0?'Derrota':'Empate')+(x.cup?' · '+tr('Copa Cap!'):''),body:`${nm(x.h)} ${x.g[0]} x ${x.g[1]} ${nm(x.a)}`});
+    if(on('r'))o.push({id:1000+x.i,at,title:tr(x.res>0?'Vitória':x.res<0?'Derrota':'Empate')+(x.cup?' · '+tr('Copa Cap!'):''),body:`${nm(x.h)} ${x.g[0]} x ${x.g[1]} ${nm(x.a)}`+(x.nx?'\n'+tr(`Próximo: ${nm(x.nx[0])} (${x.nx[1]})`):'')});
     if(on('o')&&x.of.length){const f=x.of[0];o.push({id:2000+x.i,at:at+5e3,title:tr(x.of.length>1?`${x.of.length} propostas novas`:'Proposta nova'),body:tr(f.give?`${nm(f.club)} quer trocar por ${f.n}`:`${nm(f.club)} oferece ${money(f.cash)} por ${f.n}`)})}}
   return o;
 }

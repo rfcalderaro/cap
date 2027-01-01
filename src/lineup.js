@@ -1,5 +1,8 @@
 import {FIT,POS} from './players.js';
 export const FORMATIONS={'4-4-2':{GK:1,CB:2,FB:2,DM:2,AM:2,FW:2},'4-3-3':{GK:1,CB:2,FB:2,DM:1,AM:2,FW:3},'4-5-1':{GK:1,CB:2,FB:2,DM:2,AM:3,FW:1},'3-5-2':{GK:1,CB:3,FB:2,DM:1,AM:2,FW:2},'5-4-1':{GK:1,CB:3,FB:2,DM:2,AM:2,FW:1}};
+// Duelo: quem está na chave vence os dois da lista. EDGE muda os gols esperados dos dois lados.
+export const BEATS={'4-3-3':['3-5-2','4-4-2'],'3-5-2':['4-4-2','4-5-1'],'4-4-2':['4-5-1','5-4-1'],'4-5-1':['5-4-1','4-3-3'],'5-4-1':['4-3-3','3-5-2']},EDGE=.12;
+export const edge=(a,b)=>BEATS[a]?.includes(b)?1:BEATS[b]?.includes(a)?-1:0;
 export const eff=(p,slot)=>p.s*FIT[p.pos][slot]*(.62+.38*Math.min(1,p.en/92))*(.96+.08*p.mo/100);
 const ORDER=['GK','CB','DM','FW','FB','AM'];
 export const available=p=>!p.inj&&!p.ban;

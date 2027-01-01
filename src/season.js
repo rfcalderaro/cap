@@ -73,7 +73,7 @@ function friendlies(w,onMatch,skip){
     for(const x of friendlyLineup(w,c).xi){x.p.wkm=.6;x.p.en=Math.max(20,x.p.en-(x.slot==='GK'?3:9))}}
   for(const c of w.clubs)if(c.human&&!skip.has(c.id))for(const s of w.last.ids){const p=w.players.get(s);if(p&&p.club===c.id)p.wkm=.6}
 }
-export const summary=(w,m,c,fr)=>{const i=m.s[0].club===c.id?0:1;return{fr,s:w.season,wk:w.week,h:m.s[0].club,a:m.s[1].club,g:[m.s[0].goals,m.s[1].goals],res:m.pen?(winner(m)===i?1:-1):Math.sign(m.s[i].goals-m.s[1-i].goals),...(m.pen?{pen:m.pen}:{}),sc:m.ev.filter(e=>e.t==='goal').map(e=>[e.min,e.p.n,e.i]),ids:[...m.s[i].mins].filter(x=>x[1]>0).map(x=>x[0])}};
+export const summary=(w,m,c,fr)=>{const i=m.s[0].club===c.id?0:1;return{fm:[m.s[i].form,m.s[1-i].form],fr,s:w.season,wk:w.week,h:m.s[0].club,a:m.s[1].club,g:[m.s[0].goals,m.s[1].goals],res:m.pen?(winner(m)===i?1:-1):Math.sign(m.s[i].goals-m.s[1-i].goals),...(m.pen?{pen:m.pen}:{}),sc:m.ev.filter(e=>e.t==='goal').map(e=>[e.min,e.p.n,e.i]),ids:[...m.s[i].mins].filter(x=>x[1]>0).map(x=>x[0])}};
 function fillSquads(w){ // elenco mínimo: agentes livres e, se faltar, garotos da base
   const by={};for(const p of w.free)(by[p.pos]??=[]).push(p);for(const q in by)by[q].sort((a,b)=>b.s-a.s);
   for(const c of w.clubs)for(const q of POS){let n=DEPTH[q]-1-(q==='GK'?0:0);n=q==='GK'?2:n;let have=c.squad.filter(p=>p.pos===q).length;

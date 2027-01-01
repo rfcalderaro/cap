@@ -1,4 +1,4 @@
-import {eff,CAP,balance} from './lineup.js';import {attrs} from './train.js';
+import {eff,CAP,balance,edge,EDGE} from './lineup.js';import {attrs} from './train.js';
 // Motor minuto a minuto. É o mesmo para partidas entre IAs e para a do jogador, sem bônus para ninguém.
 // lineup: {form, xi:[{p,slot}], bench:[p], ment:-1|0|1}
 const W={att:{GK:0,CB:.1,FB:.45,DM:.4,AM:1.2,FW:1.7},mid:{GK:0,CB:.2,FB:.5,DM:1.3,AM:1.2,FW:.2},def:{GK:0,CB:1.7,FB:1.1,DM:1,AM:.2,FW:.05}};
@@ -27,9 +27,11 @@ export const setMentality=(m,i,v)=>{m.s[i].ment=v};
 const off=(m,i,k)=>{const s=m.s[i],p=s.xi[k].p;s.mins.set(p.id,m.min-s.on.get(p.id));s.xi.splice(k,1);rate(s)};
 export function xgMin(A,B){ // gols esperados por minuto de A contra B
   const men=.09*(A.xi.length-B.xi.length);
-  const q=.034*(A.a-B.d)+.026*(A.m-B.m)+.05*(A.na-7)/1.5-.05*(B.nd-7.5)/1.5+men+(A.home?.13:0)-(B.home?.09:0)+.11*A.ment+.10*B.ment;
+  const q=.034*(A.a-B.d)+.026*(A.m-B.m)+.05*(A.na-7)/1.5-.05*(B.nd-7.5)/1.5+men+(A.home?.13:0)-(B.home?.09:0)+.11*A.ment+.10*B.ment+EDGE*edge(A.form,B.form);
   return 1.27/90*Math.exp(q);
 }
+// Gols esperados de um lado em 90 minutos, sem jogar (mesmas contas da partida).
+export function expGoals(m,i){const A=m.s[i],B=m.s[1-i];let t=0,e=0;for(const x of A.xi){const v=SHOT[x.slot];t+=v;e+=v*eff(x.p,x.slot)}return 90*xgMin(A,B)*3.3*.303*Math.exp(.012*(e/t-B.gk))}
 export function step(m,auto=[true,true]){
   if(m.done)return[];const r=m.r,n0=m.ev.length;m.min++;
   for(let i=0;i<2;i++){

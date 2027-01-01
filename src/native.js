@@ -13,7 +13,7 @@ let t,turn=0;export function schedule(w,me,j){if(!isNative()||!alertsOn())return
   const a=alerts(w,me,Date.now(),wants);if(j&&(wants('r')||wants('o')))a.push(...future(w,me,await ahead(j),Date.now(),wants));if(my!==turn)return;
   const{LocalNotifications:N}=await load();await clear(N);a.sort((x,y)=>x.at-y.at);
   // O iPhone guarda no máximo 64 avisos.
-  const b=a.slice(0,60);if(b.length)await N.schedule({notifications:b.map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:new Date(x.at),allowWhileIdle:true}}))})}catch(e){console.error(e)}},1500)}
+  const b=a.slice(0,60);if(b.length)await N.schedule({notifications:b.map(x=>({id:x.id,title:x.title,body:x.body,isExactNotification:false,schedule:{at:new Date(x.at),allowWhileIdle:true}}))})}catch(e){console.error(e)}},1500)}
 // Liga dos amigos: com o app fechado, o próprio celular confere de tempos em tempos (app/www/amigos.js).
 let wf=0;export async function watchFriends(w,now){if(!isNative()||!now&&Date.now()-wf<10*6e4)return;wf=Date.now();try{const u=window.capCloud?.user,{BackgroundRunner:B}=await load(),on=u&&w?.fl?.length&&alertsOn()&&wants('f');
   await B.dispatchEvent({label:'com.capfutebol.app.amigos',event:'guardar',details:on?{u:u.uid,k:u.refreshToken,l:w.fl.join(),t:JSON.stringify({in:tr('{n} entrou na liga'),out:tr('{n} saiu da liga'),lead:tr('{n} assumiu a liderança'),me:tr('Você assumiu a liderança!')})}:{u:''}})}catch(e){console.error('amigos',e)}}

@@ -490,6 +490,15 @@ Proposta nova|New offer|Oferta nueva
 Você assumiu a liderança!|You took the lead!|¡Tomaste el liderato!
 Montar|Build|Crear
 Pronto|Done|Listo
+Escolher formação|Choose formation|Elegir formación
+Próximo rival|Next rival|Próximo rival
+Ver a melhor|Show the best|Ver la mejor
+Boa|Good|Buena
+Ruim|Bad|Mala
+Chance de vencer este jogo.|Chance to win this game.|Probabilidad de ganar este partido.
+Cada formação vence duas e perde de duas. Jogue para descobrir.|Each formation beats two and loses to two. Play to find out.|Cada formación gana a dos y pierde con dos. Juega para descubrirlo.
+Faltam esmeraldas.|Not enough emeralds.|Faltan esmeraldas.
+Próximo: #|Next: #|Próximo: #
 Entre com Google|Sign in with Google|Entra con Google
 Seu time fica salvo e abre em outro celular.|Your team is saved and opens on any phone.|Tu equipo queda guardado y se abre en otro móvil.
 Ligue os avisos|Turn on alerts|Activa los avisos
