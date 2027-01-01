@@ -7,36 +7,7 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:574702319775:android:fd01b5af4802105e02caaa",
-        "android_client_info": {
-          "package_name": "com.capfutebol.app.teste"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBtsv40NpuYW-6IMp6JGUfkyYfPNaH9vus"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:574702319775:android:fd01b5af4802105e02caaa",
+        "mobilesdk_app_id": "1:574702319775:android:a14d332d366b187002caaa",
         "android_client_info": {
           "package_name": "com.capfutebol.app"
         }
@@ -58,6 +29,57 @@
             {
               "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "574702319775-6ggj9ociqmt51m0bu7h4c1tjdojc3k0r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.capfutebol.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574702319775:android:fd01b5af4802105e02caaa",
+        "android_client_info": {
+          "package_name": "com.capfutebol.app.teste"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "574702319775-3b39unktjooh5hcebajo7bt3jrql4udg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.capfutebol.app.teste",
+            "certificate_hash": "9584b1696ebb4c73c20d8cf5556dd310bf360578"
+          }
+        },
+        {
+          "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtsv40NpuYW-6IMp6JGUfkyYfPNaH9vus"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "574702319775-6ggj9ociqmt51m0bu7h4c1tjdojc3k0r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.capfutebol.app"
+              }
             }
           ]
         }

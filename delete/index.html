@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cap! Soccer: Delete account</title><link rel="icon" href="../brand/icone.svg"><link rel="stylesheet" href="../privacy/p.css"></head><body><main>
+<img src="../brand/icone-192.png" alt=""><h1>Delete your Cap! Soccer account</h1><p lang="pt-BR" class="m">Excluir sua conta do Cap! Soccer</p>
+<p>Sign in with the Google account you use in the game. Your account is deleted right after you confirm. This can't be undone.</p><p lang="pt-BR" class="m">Entre com a conta Google que você usa no jogo. A conta é apagada logo depois que você confirmar. Não dá para desfazer.</p>
+<button id="in">Sign in with Google · Entrar com Google</button><div id="ok" hidden><p>Account · Conta: <b id="who"></b></p><button id="del">Delete my account · Excluir minha conta</button></div><p id="msg" role="status"></p>
+<h2>Deleted · O que é apagado</h2><ul><li>Cloud save · Jogo salvo na nuvem</li><li>Friends league entries · Participação nas ligas de amigos</li><li>Sign-in, name and e-mail · Login, nome e e-mail</li></ul>
+<h2>Kept · O que fica</h2><ul><li>League names and past scores, with a random identifier · Nomes das ligas e placares antigos, com um identificador aleatório</li><li>Feedback, without your name · Opiniões, sem o seu nome</li><li>The team on your device, until you remove the app · O time no seu aparelho, até você remover o app</li></ul>
+<p><a href="../privacy/">Privacy Policy · Política de Privacidade</a></p></main>
+<script type="module">
+import * as F from '../vendor/firebase.js';import {FIREBASE} from '../src/config.js';import {erase} from '../src/erase.js';
+const $=i=>document.getElementById(i),app=F.initializeApp(FIREBASE,'delete'),auth=F.getAuth(app),db=F.getFirestore(app);
+$('in').onclick=async()=>{$('msg').textContent='';try{const r=await F.signInWithPopup(auth,new F.GoogleAuthProvider());$('who').textContent=r.user.email;$('ok').hidden=false;$('in').hidden=true}catch(e){console.error(e);$('msg').textContent='Could not sign in. Try again. · Não consegui entrar. Tente de novo.'}};
+$('del').onclick=async()=>{$('del').disabled=true;$('msg').textContent='Deleting… · Excluindo…';try{await erase(F,db,auth.currentUser);$('ok').hidden=true;$('msg').textContent='Account deleted. · Conta excluída.'}catch(e){console.error(e);$('del').disabled=false;$('msg').textContent='Could not delete. Sign in again and retry. · Não consegui excluir. Entre de novo e repita.'}};
+</script></body></html>

@@ -530,6 +530,14 @@ Conectado: seu time está salvo na nuvem|Connected: your team is saved to the cl
 Conectado, mas não consegui salvar na nuvem.|Connected, but could not save to the cloud.|Conectado, pero no pude guardar en la nube.
 Salvar agora|Save now|Guardar ahora
 Sair da conta|Sign out|Cerrar sesión
+Excluir conta|Delete account|Eliminar cuenta
+Excluir conta?|Delete account?|¿Eliminar la cuenta?
+Apaga da nuvem seu time salvo, suas ligas de amigos e seu login. Não dá para desfazer.|Deletes your cloud save, your friends leagues and your sign-in. This can't be undone.|Borra de la nube tu equipo guardado, tus ligas de amigos y tu acceso. No se puede deshacer.
+O Google vai pedir para você entrar de novo.|Google will ask you to sign in again.|Google te pedirá que inicies sesión otra vez.
+Manter conta|Keep account|Mantener cuenta
+Excluindo…|Deleting…|Eliminando…
+Conta excluída. O time continua só neste aparelho.|Account deleted. Your team stays on this device only.|Cuenta eliminada. El equipo sigue solo en este dispositivo.
+Não consegui excluir agora. Tente de novo.|Couldn't delete right now. Try again.|No se pudo eliminar ahora. Inténtalo de nuevo.
 Seu time é salvo na nuvem a cada poucos minutos.|Your team is saved to the cloud every few minutes.|Tu equipo se guarda en la nube cada pocos minutos.
 Você saiu. O time continua neste aparelho.|Signed out. The team stays on this device.|Saliste. El equipo sigue en este aparato.
 Qual time você quer usar?|Which team do you want to use?|¿Qué equipo quieres usar?

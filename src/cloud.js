@@ -1,5 +1,5 @@
 // Login com Google e cópia do jogo na nuvem (Firestore). O jogo comprimido é dividido em partes de até 900 KB.
-import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close,signedIn} from './app.js';import {api} from './friends.js';import {isNative,googleToken} from './native.js';
+import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close,signedIn} from './app.js';import {api,newCode} from './friends.js';import {isNative,googleToken} from './native.js';import {erase} from './erase.js';
 const PART=9e5,EVERY=5*60e3;
 export const pack=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 export const unpack=a=>new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -8,6 +8,7 @@ async function start(){
   // Só no endereço oficial (e em testes locais): em outros lugares o Google recusa o login.
   if(!/(^|\.)github\.io$|^localhost$/.test(location.hostname))return;
   const F=await import('../vendor/firebase.js'),app=F.initializeApp(FIREBASE),auth=F.getAuth(app),db=F.getFirestore(app);
+  const google=async()=>{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider())};
   let last=0,timer=null,next=null,locked=true,chain=Promise.resolve();
   const root=()=>F.doc(db,'saves',auth.currentUser.uid),part=i=>F.doc(db,'saves',auth.currentUser.uid,'parts',String(i));
   const write=async json=>{const i=info();if(!i||!auth.currentUser)return false;last=Date.now();
@@ -22,9 +23,11 @@ async function start(){
   };
   const c=window.capCloud={user:null,flush:j=>locked?Promise.resolve(false):flush(j),
     push(j){if(!auth.currentUser||locked)return;next=j;clearTimeout(timer);timer=setTimeout(()=>{const j=next;next=null;flush(j)},Math.max(0,last+EVERY-Date.now()))},
-    fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',auth.currentUser.uid.slice(0,8)+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
-    async login(){try{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||e.message||'erro')+').')}},
-    logout:()=>F.signOut(auth)};
+    fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',newCode()+newCode()+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
+    async login(){try{await google();close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||e.message||'erro')+').')}},
+    logout:()=>F.signOut(auth),
+    // O Google exige um login recente para apagar; se a pessoa escolher outra conta, nada é apagado.
+    async erase(codes){const id=auth.currentUser.uid,was=locked;locked=true;try{await google();if(auth.currentUser.uid!==id)throw Error('outra conta');next=null;clearTimeout(timer);await chain;await erase(F,db,auth.currentUser,codes)}catch(e){if(auth.currentUser?.uid===id)locked=was;throw e}}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&next&&!locked){const j=next;next=null;clearTimeout(timer);flush(j)}});
   await ready;if(!info())document.querySelector('.wel')&&(await import('./app.js')).redraw();
   F.onAuthStateChanged(auth,u=>{c.user=u;if(u)sync().then(signedIn).catch(e=>{console.error(e);toast('Não consegui acessar a nuvem. O jogo segue salvo no aparelho.');if(!info())signedIn()});else locked=true});
