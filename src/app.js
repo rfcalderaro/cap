@@ -1,4 +1,4 @@
-import {GAME,GEMS,WINDOW} from './config.js';import {T,fill,money} from './i18n.js';import {store} from './store.js';import {SLOT,MAX_DAYS,advanceAsync,closeSeason} from './idle.js';
+import {V} from './ver.js';import {GAME,GEMS,WINDOW} from './config.js';import {T,fill,money} from './i18n.js';import {store} from './store.js';import {SLOT,MAX_DAYS,advanceAsync,closeSeason} from './idle.js';
 import {lang,LOC,LANGS,tr,setLang,chosen,start as startLang} from './lang.js';import {flag} from './flags.js';import {rounds,align,nextSlot} from './cal.js';import {tree,find,layout} from './bracket.js';import {createWorld,save,load,N,MOVE} from './world.js';import {startSeason,week,pre,weeks,round,windowOpen,sorted,lineupFor,friendlyLineup,friendlyRival} from './season.js';
 import {COUNTRIES} from '../data/countries.js';import {crestSvg,SHAPES,PATTERNS,SYMBOLS} from './crest.js';import {POS,marketValue} from './players.js';
 import {captain,CAP,balance,FORMATIONS,slots,pickLineup,eff,available} from './lineup.js';import {createMatch,step,substitute,setMentality} from './match.js';
@@ -399,3 +399,12 @@ export async function replace(json){if(live){clearTimeout(live.t);live=null}w=nu
 export {toast,close,render as redraw};
 startLang();
 export const ready=boot().catch(e=>{console.error(e);app.innerHTML='<p class="wait">Não consegui abrir o jogo salvo.</p>'});
+// ---------- atualização ----------
+// O celular guarda os arquivos por um tempo. Se o site tem versão nova, baixa tudo de novo e recarrega.
+let upAt=0;
+async function update(){
+  if(Date.now()-upAt<6e4||live||busy||nw?.name||nw?.city||dlg.open)return;upAt=Date.now();
+  try{const r=await fetch('v.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=await r.json();if(n.v===V||sessionStorage.capUp===n.v)return;
+    const ok=await Promise.all(n.f.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok)));if(!ok.every(Boolean)||live||busy||nw?.name||nw?.city||dlg.open)return;sessionStorage.capUp=n.v;await sv;location.reload()}catch(e){console.warn('atualização',e)}
+}
+ready.then(update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
