@@ -1,0 +1,14 @@
+{
+  "appId": "com.capfutebol.app",
+  "appName": "Cap!",
+  "webDir": "www",
+  "backgroundColor": "#101113",
+  "server": { "url": "https://rfcalderaro.github.io/cap/", "errorPath": "index.html" },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] },
+    "LocalNotifications": { "smallIcon": "ic_aviso", "iconColor": "#2FC26F" }
+  },
+  "experimental": {
+    "ios": { "spm": { "swiftToolsVersion": "6.1", "packageTraits": { "@capacitor-firebase/authentication": ["Google"] } } }
+  }
+}
