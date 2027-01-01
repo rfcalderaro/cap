@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "574702319775",
+    "project_id": "cap-9dc06",
+    "storage_bucket": "cap-9dc06.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574702319775:android:fd01b5af4802105e02caaa",
+        "android_client_info": {
+          "package_name": "com.capfutebol.app.teste"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtsv40NpuYW-6IMp6JGUfkyYfPNaH9vus"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "574702319775-k4hpph1fge99bqe3ei7an6j9fajb0vhq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
