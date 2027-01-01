@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function on() { return request.auth != null; }
+    // Jogo salvo: só o dono lê e escreve.
+    match /saves/{u}/{rest=**} {
+      allow read, write: if on() && request.auth.uid == u;
+    }
+    // Liga com amigos: entra quem tem o código; só quem participa vê os times e os resultados.
+    match /leagues/{c} {
+      function member() { return on() && exists(/databases/$(db)/documents/leagues/$(c)/members/$(request.auth.uid)); }
+      allow get: if on();
+      allow create: if on() && c.size() == 6 && request.resource.data.keys().hasOnly(['name','owner','at'])
+        && request.resource.data.owner == request.auth.uid && request.resource.data.name is string && request.resource.data.name.size() <= 24;
+      match /members/{u} {
+        allow get: if on() && (u == request.auth.uid || member());
+        allow list: if member();
+        allow create, update: if on() && u == request.auth.uid && exists(/databases/$(db)/documents/leagues/$(c))
+          && request.resource.data.keys().hasOnly(['n','c','k','d','t','s','l','j','at'])
+          && request.resource.data.n.size() <= 24 && request.resource.data.l.size() < 6000 && request.resource.data.c.size() < 300 && request.resource.data.k.size() < 200;
+        allow delete: if on() && u == request.auth.uid;
+      }
+      match /weeks/{k} {
+        allow get: if member();
+        allow create, update: if member() && request.resource.data.keys().hasOnly(['r']);
+      }
+    }
+    // Opiniões dos testadores: só dá para enviar.
+    match /feedback/{id} {
+      allow create: if on() && request.resource.data.keys().hasOnly(['t','v','at']) && request.resource.data.t is string && request.resource.data.t.size() <= 1000;
+    }
+  }
+}
