@@ -7,22 +7,21 @@ import {createMatch,playAll} from './match.js';
 import {growWeek,fairWage,POS} from './players.js';
 import {trainClub} from './train.js';
 import {PERS,DEPTH,MAX_SQUAD,buildIndex,aiWindow,offersFor,endLoans,settle,move,starters,wageDemand} from './market.js';
-import {weekly,prize,idleTax,fansStep,revenue,fixed,upgradeCost,stadCost,signSponsor,sponsorWin,sponsorEnd} from './finance.js';
+import {weekly,prize,idleTax,fansStep,revenue,fixed,upgradeCost,stadCost,workCost,WMAX,signSponsor,sponsorWin,sponsorEnd} from './finance.js';
 import {news} from './news.js';
 // `week` = uma partida (30 min reais).
 export const MARKET_TICKS=4;
-export const weeks=w=>pre(w)+2*ROUNDS,windowOpen=w=>w.week<WINDOW;
-// rodada da liga neste horário, ou -1 se for amistoso
-export const round=w=>{const k=w.week-pre(w);return k>0&&k%2?(k-1)/2:-1};
+export {weeks,round} from './cal.js';import {weeks,round,rounds,align} from './cal.js';
+export const windowOpen=w=>w.week<WINDOW;
 export const club=(w,id)=>w.clubs[id-1];
 export const fixtures=(ids,r)=>Array.from({length:TURNS},()=>turn(ids,r)).flat();
 function turn(ids,r){const a=r.shuffle([...ids]),n=a.length,out=[];
   for(let k=0;k<n-1;k++){const rd=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];rd.push((i===0?k%2:i%2)?[x,y]:[y,x])}out.push(rd);a.splice(1,0,a.pop())}
   return out.concat(out.map(rd=>rd.map(([x,y])=>[y,x])));}
 export function startSeason(w){
-  w.week=0;w.inbox=[];w.stat.deals=[];for(const c of w.clubs)if(c.human)for(const p of c.squad)p.s0=p.s;w.stat.swaps=w.stat.loans=w.stat.sacked=w.stat.broke=0;w.tables={};w.fix={};
+  w.week=0;delete w.cal;w.inbox=[];w.stat.deals=[];for(const c of w.clubs)if(c.human)for(const p of c.squad)p.s0=p.s;w.stat.swaps=w.stat.loans=w.stat.sacked=w.stat.broke=0;w.tables={};w.fix={};
   for(const cc in w.leagues)w.leagues[cc].forEach((ids,d)=>{w.fix[cc+d]=fixtures(ids,w.rng);w.tables[cc+d]=ids.map(id=>({id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:club(w,id).pts0}))});
-  for(const c of w.clubs)if(!c.human)signSponsor(w,c,'safe');ensureCup(w);const hu=w.clubs.find(c=>c.human);w.came=hu&&w.pre?.length?settle(w,hu):[];
+  for(const c of w.clubs)if(!c.human)signSponsor(w,c,'safe');ensureCup(w);const hu=w.clubs.find(c=>c.human);w.came=hu&&w.pre?.length?settle(w,hu):[];align(w);
 }
 export const sorted=t=>[...t].sort((a,b)=>b.pts-a.pts||b.w-a.w||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.id-b.id);
 export function lineupFor(w,c){
@@ -33,13 +32,13 @@ export function lineupFor(w,c){
 export function applyResult(w,m,key){
   const [A,B]=m.s;if(key){const t=w.tables[key],ra=t.find(x=>x.id===A.club),rb=t.find(x=>x.id===B.club);
   for(const[x,y,g,h]of[[ra,rb,A.goals,B.goals],[rb,ra,B.goals,A.goals]]){x.p++;x.gf+=g;x.ga+=h;if(g>h){x.w++;x.pts+=3}else if(g===h){x.d++;x.pts++}else x.l++}}
-  for(const e of m.ev){if(e.t==='goal'){e.p.go++;if(e.as)e.as.as++}if(e.t==='red')e.p.ban=2;if(e.t==='injury'){e.p.inj=Math.max(1,Math.round(w.rng.range(1,5)**(e.p.tr.includes('glass')?1.6:1.25)));e.p.en=Math.min(e.p.en,70)}}
+  for(const e of m.ev){if(e.t==='goal'){e.p.go++;if(e.as)e.as.as++}if(e.t==='red')e.p.ban=2;if(e.t==='injury'){e.p.inj=Math.max(1,Math.round(w.rng.range(1,5)**(e.p.tr.includes('glass')?1.6:1.25)*(e.p.club===A.club?1-.12*(club(w,A.club).turf||0):1)));e.p.en=Math.min(e.p.en,70)}}
   m.s.forEach((s,i)=>{const d=s.goals-m.s[1-i].goals,c=club(w,s.club),cb=s.mins.get(s.cap)>0?(w.players.get(s.cap)?.tr.includes('leader')?1.6:.8):0;for(const[id,mn]of s.mins){const p=w.players.get(id);if(mn>0){p.ap++;p.wkm=mn/90;p.rt+=6+clamp(d,-2,2)*.25+(p.s-c.str)*.04}p.mo=clamp(p.mo+(d>0?3:d<0?-3:0)+cb,10,100)}for(const e of m.ev)if(e.t==='goal'&&e.i===i){e.p.rt+=.9;if(e.as)e.as.rt+=.5}
     c.form=((c.form||'')+(d>0?'W':d<0?'L':'D')).slice(-5)});
 }
 // Uma semana: janela de mercado na pré-temporada, depois rodada, treino e contas.
 export function week(w,{onMatch=null}={}){
-  const r=w.rng,P=pre(w),W=weeks(w),rd=round(w);ensureCup(w);
+  const r=w.rng,P=pre(w),W=P+2*ROUNDS,rd=round(w);ensureCup(w);
   if(windowOpen(w)){
     const tick=Array.from({length:MARKET_TICKS},(_,k)=>Math.floor(k*WINDOW/MARKET_TICKS)).includes(w.week);
     if(tick){const ix=buildIndex(w);for(const c of r.shuffle(w.clubs.filter(c=>!c.human)))aiWindow(w,c,ix)}
@@ -53,7 +52,7 @@ export function week(w,{onMatch=null}={}){
       const m=(onMatch&&(H.human||A.human)&&onMatch(w,H,A,key))||playAll(createMatch(r,lineupFor(w,H),lineupFor(w,A)));
       applyResult(w,m,key);if(m.s[0].goals!==m.s[1].goals)sponsorWin(w,m.s[0].goals>m.s[1].goals?H:A);if(H.human||A.human)w.last=summary(w,m,H.human?H:A,false);weekly(H,true);weekly(A,false);
       const d=m.s[0].goals-m.s[1].goals,gap=H.str-A.str;if((d>0&&gap<-9)||(d<0&&gap>9))news(w,'upset',{win:d>0?h:a,lose:d>0?a:h,sc:[m.s[0].goals,m.s[1].goals]})}
-    if(rd===Math.floor(ROUNDS/3)||rd===Math.floor(ROUNDS*2/3))for(const c of w.clubs)reviewCoach(w,c,.45);
+    if(rd===Math.floor(rounds(w)/3)||rd===Math.floor(rounds(w)*2/3))for(const c of w.clubs)reviewCoach(w,c,.45);
   }
   for(const c of w.clubs){const foc=c.focus??1;trainClub(w,c);
     for(const p of c.squad){growWeek(p,c.train,c.coach?.skill??50,foc,p.wkm||0,r,W);
@@ -137,7 +136,8 @@ function invest(w,c){
   if(c.cash<0||fixed(c)>.36*rev){const k=c.train>=c.acad?'train':'acad';if(c[k]>1)c[k]--;return}
   for(let i=0;i<2;i++){const spare=c.cash-.3*rev;if(spare<=0)return;
     const k=(PERS[c.coach.pers].youth?r.chance(.65):r.chance(.4))?'acad':'train';
-    if(c.fans*.98>c.stad&&stadCost(2000)<spare&&r.chance(.6)){c.stad+=2000;c.cash-=stadCost(2000)}
-    else if(c[k]<10&&upgradeCost(c[k])<spare&&fixed(c)<.27*rev){c.cash-=upgradeCost(c[k]);c[k]++}}
+    if(c.fans*.98>c.stad&&stadCost(2000,c.stad)<spare&&r.chance(.6)){c.cash-=stadCost(2000,c.stad);c.stad+=2000}
+    else if(c[k]<10&&upgradeCost(c[k])<spare&&fixed(c)<.27*rev){c.cash-=upgradeCost(c[k]);c[k]++}
+    else{const q=['conf','shop','turf'].sort((x,y)=>(c[x]||0)-(c[y]||0))[0],v=workCost(c,q);if((c[q]||0)<WMAX&&v<spare*.5){c.cash-=v;c[q]=(c[q]||0)+1}}}
 }
 export function playSeason(w,o){startSeason(w);while(w.week<weeks(w))week(w,o);return endSeason(w)}

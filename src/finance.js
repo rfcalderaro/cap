@@ -6,17 +6,22 @@ const HOME=ROUNDS/2,GATE=13/HOME; // o ingresso é calibrado para 13 jogos grand
 export const TV=[14e6,8.4e6,5.6e6,3.9e6],TICKET=[27,18,13,10],SPONSOR=[125,95,75,65];
 export const upkeep=l=>1.1e5*l**1.7;
 export const upgradeCost=l=>1.2e6*l**1.6;        // do nível l para l+1 (treino, base)
-export const stadCost=(seats)=>seats*620;
+// Ampliar fica cada vez mais caro: 12 mil lugares pagam o preço normal, 40 mil pagam quase 7 vezes.
+export const stadCost=(seats,now=0)=>Math.round(seats*620*Math.max(1,(now/12e3)**1.6)/1e4)*1e4;
 export const stadUpkeep=c=>c.stad*42;
 export const wages=c=>{let t=0;for(const p of c.squad)t+=p.wage*(p.loan?.5:1);return t+c.lent};
-export const attendance=c=>Math.min(c.stad,c.fans*(.65+.5*c.mood/100));
+// Obras do estádio (0 a 5): conforto traz mais gente, loja rende mais por torcedor, gramado encurta lesões em casa.
+export const WORKS={conf:.45,shop:.5,turf:.28},WMAX=5;
+export const workCost=(c,k)=>COUNTRIES[c.cc].money*c.stad*TICKET[c.div]*13*WORKS[k]*2.2**(c[k]||0);
+export const attendance=c=>Math.min(c.stad,c.fans*(.65+.5*c.mood/100)*(1+.05*(c.conf||0)));
+const gate=c=>attendance(c)*TICKET[c.div]*(1+.06*(c.shop||0))*(1+.02*(c.conf||0));
 export function revenue(c,div=c.div){
-  const m=COUNTRIES[c.cc].money;return m*(TV[div]*1.12+attendance(c)*TICKET[div]*13+c.fans*SPONSOR[div]);
+  const m=COUNTRIES[c.cc].money;return m*(TV[div]*1.12+attendance(c)*TICKET[div]*(1+.06*(c.shop||0))*(1+.02*(c.conf||0))*13+c.fans*SPONSOR[div]);
 }
 export const fixed=c=>upkeep(c.train)+upkeep(c.acad)+stadUpkeep(c);
 export function weekly(c,homeGame){
   const m=COUNTRIES[c.cc].money;let v=m*(TV[c.div]*.75+c.fans*SPONSOR[c.div])/ROUNDS-(wages(c)+fixed(c))/ROUNDS;
-  if(homeGame)v+=m*attendance(c)*TICKET[c.div]*GATE;c.cash+=v;
+  if(homeGame)v+=m*gate(c)*GATE;c.cash+=v;
 }
 // O restante da TV é pago por posição: campeão recebe 1,3x da média desta parte.
 export const prize=(c,pos,n)=>COUNTRIES[c.cc].money*TV[c.div]*.37*(1.3-.6*(pos-1)/(n-1));

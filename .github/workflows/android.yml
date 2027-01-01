@@ -35,6 +35,10 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/Cap.apk
           gh release view teste >/dev/null 2>&1 || gh release create teste --title "Cap! para Android (teste)" --notes "Baixe o Cap.apk no celular Android e abra para instalar."
           gh release upload teste /tmp/Cap.apk --clobber
+      - name: Ligar aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Abrir no emulador e fotografar
         id: emu
         continue-on-error: true

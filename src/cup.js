@@ -1,6 +1,6 @@
 // Copa Cap!: mata-mata com os 56 clubes do Brasil, uma fase por dia, no horário de um amistoso. Empate vai para os pênaltis.
 import {COUNTRIES} from '../data/countries.js';
-import {news} from './news.js';import {pre} from './config.js';
+import {news} from './news.js';import {advanceTies} from './bracket.js';import {pre} from './config.js';
 export const CUP_AT=[48,96,144,192,240,288],PRIZE=[.1e6,.15e6,.25e6,.4e6,.7e6,1.6e6];
 const k=w=>w.week-pre(w);
 // Sorteia no começo da temporada; um jogo salvo antigo entra na copa se a 1ª fase ainda não passou.
@@ -10,10 +10,11 @@ export function ensureCup(w){
   w.cup={s:w.season,r:0,bye:ids.slice(0,8),tie:pair(w,ids.slice(8)),past:[],champ:0};
 }
 const pair=(w,ids)=>{const a=w.rng.shuffle([...ids]),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
-export const cupNow=w=>w.cup?.s===w.season&&!w.cup.champ&&CUP_AT[w.cup.r]===k(w);
+export const cupAt=(w,r=w.cup.r)=>w.cal?.cup[r]??pre(w)+CUP_AT[r];
+export const cupNow=w=>w.cup?.s===w.season&&!w.cup.champ&&cupAt(w)===w.week;
 export const cupTie=(w,id)=>w.cup?.s===w.season&&!w.cup.champ?w.cup.tie.find(t=>t.includes(id)):null;
 export const inCup=(w,id)=>!!(cupTie(w,id)||(w.cup?.s===w.season&&w.cup.bye.includes(id)));
-export const cupWait=w=>CUP_AT[w.cup.r]-k(w); // partidas até a próxima fase
+export const cupWait=w=>cupAt(w)-w.week; // partidas até a próxima fase
 // Decide nos pênaltis, se precisar.
 export function shootout(m,r){
   if(m.pen||m.s[0].goals!==m.s[1].goals)return m;
@@ -29,5 +30,5 @@ export function cupRound(w,play){
   for(const[h,a]of c.tie){const m=shootout(play(h,a),w.rng),i=winner(m);win.push([h,a][i]);log.push([h,a,m.s[0].goals,m.s[1].goals,m.pen||0]);w.clubs[[h,a][i]-1].cash+=PRIZE[c.r]}
   c.past.push(log);
   if(win.length===1&&!c.bye.length){c.champ=win[0];c.tie=[];w.clubs[win[0]-1].titles.push({s:w.season,d:-1});(w.cupHist??=[]).push([w.season,win[0]]);news(w,'cup',{c:win[0]})}
-  else{c.tie=pair(w,win.concat(c.bye));c.bye=[];c.r++}
+  else{c.tie=advanceTies(win,c.bye);c.bye=[];c.r++}
 }

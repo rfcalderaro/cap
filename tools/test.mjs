@@ -18,7 +18,7 @@ function check2(w){const seen=new Set;for(const c of w.clubs)for(const p of c.sq
 console.log('humano ok',{offers,sold,bought,pos:pos.join(' '),cash:(me.cash/1e6).toFixed(1),el:me.squad.length})}
 
 import {advance,SLOT} from '../src/idle.js';
-{const w=createWorld(5,{human:{name:'Idle',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};startSeason(w);const t=1e12;w.next=t;let r=advance(w,me,t-1);assert.equal(r.n,0);r=advance(w,me,t+SLOT*2.5);assert.equal(r.n,3);assert.equal(w.next,t+SLOT*3);assert.equal(r.w+r.d+r.l,3);
+{const w=createWorld(5,{human:{name:'Idle',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};startSeason(w);const t=1e12;w.next=t;let r=advance(w,me,t-1);assert.equal(r.n,0);r=advance(w,me,t+SLOT*2.5);assert.equal(r.n,4);assert(w.next>t+SLOT*2.5&&w.next%SLOT===0);assert.equal(r.w+r.d+r.l,4);
 r=advance(w,me,t+SLOT*340);assert.equal(w.season,2);assert.equal(r.seasons.length,1);assert(me.squad.length>=16&&me.squad.length<=31,me.squad.length);console.log('idle ok',r.seasons,me.squad.length)}
 
 // treino: 3 vagas, troca 1x por dia, esmeralda adianta 1 dia
