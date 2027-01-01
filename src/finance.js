@@ -26,3 +26,10 @@ export function fansStep(c,pos,n){
   const div=[1,.7,.52,.4][c.div],perf=1-(pos-1)/(n-1),tgt=c.pot*div*(.72+.5*perf);
   c.fans+=(tgt-c.fans)*.3;c.mood=clamp(c.mood*.5+(30+55*perf)*.5,10,100);
 }
+
+// Patrocinador da temporada: garantido (tudo agora), por vitória na liga ou por terminar entre os 3 primeiros.
+export const sponsorOffers=c=>{const v=x=>Math.round(revenue(c)*x/1e4)*1e4,u=x=>Math.round(revenue(c)*x/1e3)*1e3;return{safe:v(.08),win:u(.0015),goal:v(.25)}};
+export const hasSponsor=(w,c)=>c.spo?.s===w.season;
+export function signSponsor(w,c,k){if(hasSponsor(w,c))return false;const v=sponsorOffers(c)[k];if(v===undefined)return false;c.spo={s:w.season,k,v,t:0};if(k==='safe'){c.cash+=v;c.spo.t=v}return true}
+export const sponsorWin=(w,c)=>{if(hasSponsor(w,c)&&c.spo.k==='win'){c.cash+=c.spo.v;c.spo.t+=c.spo.v}};
+export function sponsorEnd(w,c,pos){if(!hasSponsor(w,c)){if(c.human)signSponsor(w,c,'safe');return}if(c.spo.k==='goal'&&pos<=3){c.cash+=c.spo.v;c.spo.t=c.spo.v}}

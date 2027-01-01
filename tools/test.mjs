@@ -27,3 +27,10 @@ for(const p of me.squad){const s=stats(p);assert(Math.max(...s)-Math.min(...s)<=
 assert.equal(fillSpots(w,me).length,SPOTS);assert(!choose(w,me,candidates(me)[0]));const a=me.trn[0].p,c=candidates(me)[0];assert(choose(w,me,c,a));const s0=c.s;week(w);
 assert(lock(w,me.trn[0])===DAY-1&&!choose(w,me,candidates(me)[0],c.id));for(let i=1;i<DAY;i++)week(w);assert.equal(lock(w,me.trn[0]),0);const s1=c.s;assert(s1>s0);
 const b=boost(w,me,c.id);assert(b.g>0&&w.gems===4&&!boost(w,me,c.id)&&lock(w,me.trn[0])===0);assert(Math.abs(stats(c).reduce((a,b)=>a+b)/5-c.s)<.05);console.log('treino ok',{dia:(s1-s0).toFixed(2),adiantar:b.g.toFixed(2),pot:(c.pot-c.s).toFixed(1)})}
+
+// copa: 56 clubes, 6 fases, campeão único; patrocinador e missões
+import {cupTie,CUP_AT} from '../src/cup.js';import {signSponsor,hasSponsor} from '../src/finance.js';import {missions,claim,hit,REWARD} from '../src/missions.js';
+{const w=createWorld(21,{human:{name:'Copa',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};w.gems=0;startSeason(w);assert.equal(w.cup.tie.length,24);assert.equal(w.cup.bye.length,8);assert(cupTie(w,me.id));
+const c0=me.cash;assert(signSponsor(w,me,'safe')&&me.cash>c0&&!signSponsor(w,me,'win')&&hasSponsor(w,me));let seen=0;while(w.week<weeks(w)){week(w);if(w.last.cup)seen++}
+assert(seen>=1);assert.deepEqual(w.cup.past.map(x=>x.length),[24,16,8,4,2,1]);assert(w.cup.champ);assert.equal(w.clubs.filter(c=>c.titles.some(t=>t.d===-1)).length,1);
+const m=missions(w);assert.equal(m.length,3);assert.equal(claim(w,1),0);hit(w,'watch');const g=w.gems;assert.equal(claim(w,1),REWARD);assert.equal(claim(w,1),0);assert.equal(w.gems,g+REWARD);assert(load(save(w)).cup.champ);console.log('copa ok',w.clubs[w.cup.champ-1].name,w.cup.past.flat().filter(x=>x[4]).length+' nos pênaltis')}

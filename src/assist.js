@@ -1,6 +1,6 @@
 // Assistente: escolhe o próximo passo mais útil para quem não quer mexer em tudo.
 import {marketValue,potEff,POS} from './players.js';import {askPrice,willing,wageDemand,wageRoom,starters,MAX_SQUAD} from './market.js';
-import {FORMATIONS,pickLineup,autoLineup,eff} from './lineup.js';import {upgradeCost,revenue,fixed} from './finance.js';import {windowOpen} from './season.js';import {pending} from './train.js';
+import {FORMATIONS,pickLineup,autoLineup,eff} from './lineup.js';import {upgradeCost,revenue,fixed,hasSponsor} from './finance.js';import {windowOpen} from './season.js';import {pending} from './train.js';
 export const PRICE=1.08; // pagando isso, o clube vendedor sempre aceita
 const starterRef=(me,q)=>{const s=starters(me,q),n=FORMATIONS[me.tactic.form][q];return s[Math.min(n,s.length)-1]};
 // Reforços que cabem no caixa e no salário e são melhores que o titular mais fraco da posição.
@@ -17,7 +17,7 @@ export function signings(w,me,n=3,skip=[]){
 }
 const xiSum=L=>L.xi.reduce((t,x)=>t+eff(x.p,x.slot),0);
 export function nextStep(w,me){
-  const sk=w.skips||[];
+  const sk=w.skips||[];if(!hasSponsor(w,me))return{t:'spon',id:'sp'};
   if(me.tactic.xi&&!sk.includes('xi'+w.week)&&xiSum(autoLineup(me.squad,me.tactic.form))-xiSum(pickLineup(me.squad,me.tactic.form,me.tactic.xi))>12)return{t:'xi',id:'xi'+w.week};
   if(windowOpen(w))for(const o of w.inbox||[]){const p=w.players.get(o.p);if(!p||o.give||sk.includes(o.id))continue;const i=starters(me,p.pos).indexOf(p);if(i>=FORMATIONS[me.tactic.form][p.pos]&&me.squad.length>18&&o.cash>=marketValue(p)*.8)return{t:'sell',id:o.id,o,p}}
   {const n=pending(w,me);if(n>0)return{t:'train',id:'tr',n}}
