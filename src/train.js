@@ -11,8 +11,12 @@ export const spots=c=>c.trn||=[];
 // Um horário de treino. Em média sobe pouco a pouco; quem é jovem e tem mais potencial sobe mais.
 export function trainTick(p,r){
   if(!canTrain(p)||!r.chance(.25))return 0;
-  const a=p.pos==='GK'?p.age-3:p.age,g=Math.min(.25,(p.pot-p.s)*.012)*(a<23?1:a<27?.75:a<30?.45:.2)*90/(SPOTS*2*(ROUNDS+12))*4*r.range(.5,1.5);
-  const at=[...attrs(p)],i=r.weighted([0,1,2,3,4],k=>Math.exp(-at[k]/6));p.at=at.map((d,k)=>+(d+(k===i?4*g:-g)).toFixed(3));p.s+=g;return g;
+  const g=rate(p)*r.range(.5,1.5),at=attrs(p);return up(p,g,r.weighted([0,1,2,3,4],k=>Math.exp(-at[k]/6)));
+}
+// Ganho médio de um horário e aumento de um atributo.
+function rate(p){const a=p.pos==='GK'?p.age-3:p.age;return Math.min(.25,(p.pot-p.s)*.012)*(a<23?1:a<27?.75:a<30?.45:.2)*90/(SPOTS*2*(ROUNDS+12))*4}
+function up(p,g,i){
+  p.at=attrs(p).map((d,k)=>+(d+(k===i?4*g:-g)).toFixed(3));p.s+=g;return g;
 }
 // Limpa vagas de quem saiu do clube.
 export const tidy=c=>{const L=spots(c);if(L.some(x=>!c.squad.some(p=>p.id===x.p)))c.trn=L.filter(x=>c.squad.some(p=>p.id===x.p));return c.trn};
@@ -32,9 +36,12 @@ export function fillSpots(w,c,all=false){
   for(const p of candidates(c).slice(0,SPOTS-c.trn.length))if(choose(w,c,p))out.push(p);return out;
 }
 export function trainClub(w,c){if(!c.human&&(w.tick||0)%DAY===0)fillSpots(w,c,true);for(const x of c.human?tidy(c):spots(c)){const p=w.players.get(x.p);if(p&&p.club===c.id)trainTick(p,w.rng)}}
+// O dia pago com esmeralda não tem sorteio: ganho médio do dia, sempre no atributo mais baixo, mostrado antes de pagar.
+const DAYUP=p=>{for(let i=0;i<DAY&&canTrain(p);i++){const a=attrs(p);up(p,rate(p)*.25,a.indexOf(Math.min(...a)))}return p};
+export const boostGain=p=>DAYUP({...p}).s-p.s;
 // Adiantar 1 dia: no máximo uma vez por dia em cada vaga. As esmeraldas ganhas jogando bastam para usar todo dia.
 export const boostLock=(w,x)=>x.b===undefined?0:Math.max(0,DAY-((w.tick||0)-x.b));
 export function boost(w,c,id){
   const x=tidy(c).find(x=>x.p===id),p=w.players.get(id);if(!x||boostLock(w,x)||!canTrain(p)||(w.gems||0)<1)return null;
-  const a=stats(p),s=p.s;w.gems--;x.b=w.tick||0;for(let i=0;i<DAY;i++)trainTick(p,w.rng);return{g:p.s-s,up:stats(p).map((v,i)=>Math.round(v)-Math.round(a[i]))};
+  const a=stats(p),s=p.s;w.gems--;x.b=w.tick||0;DAYUP(p);return{g:p.s-s,up:stats(p).map((v,i)=>Math.round(v)-Math.round(a[i]))};
 }
