@@ -46,3 +46,11 @@ import {balance} from '../src/lineup.js';import {createMatch,playAll} from '../s
 const duel=(f,n=3000)=>{let w=0,l=0;for(let i=0;i<n;i++){const A=mk(1,Array(11).fill(50)),B=mk(2,f()),h=i%2,m=playAll(createMatch(r,h?A:B,h?B:A)),d=(m.s[0].goals-m.s[1].goals)*(h?1:-1);if(d>0)w++;if(d<0)l++}return[w/n,l/n].map(x=>Math.round(x*100))};
 const ex=duel(()=>mix(60,45)),same=duel(()=>mix(50+8*1.5,50-3*1.5));console.log('equilíbrio ok: parelho x 3 de 60 + 8 de 45',ex,'mesma média',same);assert(ex[0]>ex[1]+15&&same[0]>same[1]+10);
 const up=k=>balance([...Array(3).fill(50+k),...Array(8).fill(50)]).eff;assert(up(15)<up(5)&&balance(Array(11).fill(52)).eff>up(8))}
+
+// mercado todo dia: fora do 1º dia o negócio fica acertado e vale no 1º dia da próxima temporada
+import {preIn,isOpen} from '../src/market.js';import {signings} from '../src/assist.js';import {endSeason as endS} from '../src/season.js';
+{const w=createWorld(42,{human:{name:'Pre',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};startSeason(w);while(w.week<120)week(w);assert(!isOpen(w));me.cash=2e7;
+const x=signings(w,me,1)[0],from=x.p.club,c0=me.cash,n0=me.squad.length;const ok=userBid(w,me,x.p,[],x.k);assert(ok.ok);assert.equal(me.cash,c0-x.k);assert.equal(x.p.club,from);assert.equal(me.squad.length,n0);assert(!userBid(w,me,x.p,[],x.k).ok);
+me.squad.forEach(p=>p.listed=1);let off;for(let i=0;i<60&&!off;i++){week(w);off=w.inbox.find(o=>!o.give)}assert(off,'chegam propostas fora do 1º dia');const o=w.clubs[off.club-1],oc=o.cash,sp=w.players.get(off.p);assert(acceptOffer(w,me,off));assert.equal(o.cash,oc-off.cash);assert.equal(sp.club,me.id);assert.equal(w.pre.length,2);
+const w2=load(save(w));assert.equal(w2.pre.length,2);while(w.week<weeks(w))week(w);endS(w);startSeason(w);assert.equal(w.pre.length,0);assert.equal(w.came.length,2);if(w.players.has(x.p.id)){assert.equal(x.p.club,me.id);assert(me.squad.includes(x.p)&&!x.p.pre)}if(w.players.has(sp.id))assert.equal(sp.club,o.id);check2(w);console.log('mercado diário ok',w.came)}
+function check2(w){const seen=new Set;for(const c of w.clubs)for(const p of c.squad){assert(!seen.has(p.id));seen.add(p.id);assert.equal(p.club,c.id);assert(!p.pre)}for(const p of w.free)assert(!p.club)}

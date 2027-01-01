@@ -2,7 +2,7 @@ import {marketValue,fairWage,potEff,POS} from './players.js';
 import {squadStrength,FORMATIONS} from './lineup.js';
 import {revenue,wages,fixed} from './finance.js';
 import {clamp} from './rng.js';
-import {news} from './news.js';
+import {news} from './news.js';import {WINDOW} from './config.js';
 // Mercado: as mesmas funções respondem à IA e às propostas do jogador.
 export const DEPTH={GK:2,CB:4,FB:4,DM:4,AM:4,FW:4},MAX_SQUAD=28,MIN_SQUAD=20,MAX_FOREIGN=7,FEE_TAX=.06;
 export const PERS={ // perfil do técnico
@@ -95,17 +95,30 @@ function tryLoan(w,c){ // empresta jovem sem espaço a um clube menor que o usar
 export function endLoans(w){for(const p of w.players.values())if(p.loan){const t=w.clubs[p.club-1],h=w.clubs[p.loan-1];t.squad.splice(t.squad.indexOf(p),1);h.squad.push(p);p.club=h.id;p.loan=0}for(const c of w.clubs)c.lent=0}
 
 // ---- lado do jogador ----
+// Negocia-se todo dia. No 1º dia da temporada a troca é na hora; nos outros, fica acertada e vale no 1º dia da próxima.
+export const isOpen=w=>w.week<WINDOW;
+const moved=(w,p)=>p.pre||(isOpen(w)&&p.moved===w.season);
+export const preIn=w=>(w.pre||[]).filter(d=>d.in);
+const hold=(w,d)=>{(w.pre??=[]).push(d);for(const i of[d.p,...d.give])w.players.get(i).pre=1};
+// Quem compra já separa o dinheiro. Se o jogador parar de jogar antes, o dinheiro volta.
+export function settle(w,me){
+  const L=w.pre||[],out=[];w.pre=[];
+  for(const d of L){const o=w.clubs[d.club-1],[buyer,seller]=d.in?[me,o]:[o,me],p=w.players.get(d.p),g=d.give.map(i=>w.players.get(i));buyer.cash+=d.cash;for(const q of[p,...g])if(q)delete q.pre;
+    if(!p||p.club!==(seller?.id||0)||g.some(q=>!q||q.club!==buyer.id)){out.push({n:d.n,ok:0,in:d.in});continue}
+    if(!seller)w.free.splice(w.free.indexOf(p),1);p.moved=w.season;move(w,p,buyer,d.cash,g.length?'swap':seller?'buy':'free');for(const q of g){q.moved=w.season;move(w,q,seller,0,'swap')}out.push({n:d.n,ok:1,in:d.in})}
+  return out;
+}
 const interested=(w,o,me,p)=>!o.human&&o!==me&&o.squad.length<MAX_SQUAD&&willing(o,p)&&wageDemand(o,p)<Math.max(wageRoom(o),0)+p.wage*.3&&p.s>o.str-8;
 export function offersFor(w,me){
   const r=w.rng,put=(o,p,cash,give)=>w.inbox.push({id:w.nextId++,club:o.id,p:p.id,cash,give:give?.id||0});
-  const mine=me.squad.filter(p=>!p.loan&&p.moved!==w.season),tgt=mine.filter(p=>p.listed);
+  const mine=me.squad.filter(p=>!p.loan&&!moved(w,p)),tgt=mine.filter(p=>p.listed);
   for(const p of r.shuffle(mine.filter(p=>!p.listed)).slice(0,2))if(p.s>me.str-4)tgt.push(p);
   w.inbox=(w.inbox||[]).filter(o=>w.players.get(o.p)?.club===me.id&&(!o.give||w.players.get(o.give)?.club===o.club)).slice(-6);
   for(const p of tgt){if(w.inbox.some(o=>o.p===p.id))continue;
     const c=r.shuffle(w.clubs.filter(o=>interested(w,o,me,p)&&maxBid(o,p)>marketValue(p)*.6)).slice(0,p.listed?2:1);
     for(const o of c){
       const top=maxBid(o,p);
-      if(r.chance(.35)){const g=o.squad.filter(g=>!g.loan&&g.moved!==w.season&&g.pos!==p.pos&&canRelease(o,g)&&willing(me,g)&&Math.abs(g.s-me.str)<8&&marketValue(g)<top*1.2).sort((a,b)=>b.s-a.s)[0];
+      if(r.chance(.35)){const g=o.squad.filter(g=>!g.loan&&!moved(w,g)&&g.pos!==p.pos&&canRelease(o,g)&&willing(me,g)&&Math.abs(g.s-me.str)<8&&marketValue(g)<top*1.2).sort((a,b)=>b.s-a.s)[0];
         if(g){put(o,p,Math.max(0,Math.round((top*.95-marketValue(g))/1e4)*1e4),g);continue}}
       put(o,p,Math.max(1e4,Math.round(top*r.range(.8,.97)/1e4)*1e4));
     }
@@ -115,20 +128,22 @@ export function offersFor(w,me){
 export function haggle(w,off,cash){const o=w.clubs[off.club-1],p=w.players.get(off.p),g=w.players.get(off.give);return cash+(g?marketValue(g):0)<=maxBid(o,p)*1.02&&cash<=o.cash}
 export function acceptOffer(w,me,off){
   const o=w.clubs[off.club-1],p=w.players.get(off.p),g=off.give&&w.players.get(off.give);
-  if(!p||p.club!==me.id||o.cash<off.cash||(g&&g.club!==o.id)||(!g&&me.squad.length<=16))return false;
+  const gone=(w.pre||[]).filter(d=>!d.in&&!d.give.length).length;if(!p||p.pre||g?.pre||p.club!==me.id||o.cash<off.cash||(g&&g.club!==o.id)||(!g&&me.squad.length-gone<=16))return false;
+  if(!isOpen(w)){o.cash-=off.cash;hold(w,{p:p.id,n:p.n,club:o.id,give:g?[g.id]:[],cash:off.cash});p.listed=0;w.inbox=w.inbox.filter(x=>x.p!==off.p&&(!off.give||x.give!==off.give));return true}
   p.moved=w.season;move(w,p,o,off.cash,g?'swap':'buy');if(g){g.moved=w.season;move(w,g,me,0,'swap')}
   w.inbox=w.inbox.filter(x=>x.p!==off.p&&x.give!==off.give||(!off.give&&x.p!==off.p));return true;
 }
 export function userBid(w,me,p,give,cash){
-  if(me.squad.length-give.length>=MAX_SQUAD)return{ok:false,why:'full'};if(cash>me.cash)return{ok:false,why:'cash'};
-  if(p.moved===w.season)return{ok:false,why:'moved'};
-  if(!p.club){if(!willing(me,p))return{ok:false,why:'player'};w.free.splice(w.free.indexOf(p),1);p.moved=w.season;move(w,p,me,0,'free');return{ok:true}}
+  const op=isOpen(w);if(me.squad.length+preIn(w).length-(w.pre||[]).filter(d=>!d.in).length-give.length>=MAX_SQUAD)return{ok:false,why:'full'};if(cash>me.cash)return{ok:false,why:'cash'};
+  if(moved(w,p)||give.some(g=>g.pre))return{ok:false,why:'moved'};
+  if(!p.club){if(!willing(me,p))return{ok:false,why:'player'};if(!op){hold(w,{in:1,p:p.id,n:p.n,club:0,give:[],cash:0});return{ok:true}}w.free.splice(w.free.indexOf(p),1);p.moved=w.season;move(w,p,me,0,'free');return{ok:true}}
   const o=w.clubs[p.club-1],a=respond(w,me,o,p,give,cash);
+  if(a.ok&&!op){me.cash-=cash;hold(w,{in:1,p:p.id,n:p.n,club:o.id,give:give.map(g=>g.id),cash});w.inbox=(w.inbox||[]).filter(x=>!give.some(g=>g.id===x.p));return a}
   if(a.ok){p.moved=w.season;move(w,p,me,cash,give.length?'swap':'buy');for(const g of give){g.moved=w.season;move(w,g,o,0,'swap')}w.inbox=(w.inbox||[]).filter(x=>!give.some(g=>g.id===x.p))}
   return a;
 }
 export function loanOut(w,me,p){
   const o=w.clubs.filter(o=>o.cc===me.cc&&o!==me&&!o.human&&Math.abs(o.str-p.s)<5&&o.squad.length<27).sort((a,b)=>Math.abs(a.str-p.s)-Math.abs(b.str-p.s))[0];
-  if(!o||me.squad.length<=18||p.moved===w.season)return null;
+  if(!o||me.squad.length<=18||p.pre||p.moved===w.season)return null;
   me.squad.splice(me.squad.indexOf(p),1);p.loan=me.id;p.club=o.id;p.moved=w.season;p.listed=0;o.squad.push(p);me.lent+=p.wage*.5;return o;
 }

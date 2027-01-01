@@ -6,7 +6,7 @@ import {autoLineup,squadStrength,pickLineup,captain} from './lineup.js';
 import {createMatch,playAll} from './match.js';
 import {growWeek,fairWage,POS} from './players.js';
 import {trainClub} from './train.js';
-import {PERS,DEPTH,MAX_SQUAD,buildIndex,aiWindow,offersFor,endLoans,move,starters,wageDemand} from './market.js';
+import {PERS,DEPTH,MAX_SQUAD,buildIndex,aiWindow,offersFor,endLoans,settle,move,starters,wageDemand} from './market.js';
 import {weekly,prize,idleTax,fansStep,revenue,fixed,upgradeCost,stadCost,signSponsor,sponsorWin,sponsorEnd} from './finance.js';
 import {news} from './news.js';
 // `week` = uma partida (30 min reais).
@@ -22,7 +22,7 @@ function turn(ids,r){const a=r.shuffle([...ids]),n=a.length,out=[];
 export function startSeason(w){
   w.week=0;w.inbox=[];w.stat.deals=[];for(const c of w.clubs)if(c.human)for(const p of c.squad)p.s0=p.s;w.stat.swaps=w.stat.loans=w.stat.sacked=w.stat.broke=0;w.tables={};w.fix={};
   for(const cc in w.leagues)w.leagues[cc].forEach((ids,d)=>{w.fix[cc+d]=fixtures(ids,w.rng);w.tables[cc+d]=ids.map(id=>({id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:club(w,id).pts0}))});
-  for(const c of w.clubs)if(!c.human)signSponsor(w,c,'safe');ensureCup(w);
+  for(const c of w.clubs)if(!c.human)signSponsor(w,c,'safe');ensureCup(w);const hu=w.clubs.find(c=>c.human);w.came=hu&&w.pre?.length?settle(w,hu):[];
 }
 export const sorted=t=>[...t].sort((a,b)=>b.pts-a.pts||b.w-a.w||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.id-b.id);
 export function lineupFor(w,c){
@@ -45,6 +45,7 @@ export function week(w,{onMatch=null}={}){
     if(tick){const ix=buildIndex(w);for(const c of r.shuffle(w.clubs.filter(c=>!c.human)))aiWindow(w,c,ix)}
     if(w.week%4===1)for(const c of w.clubs)if(c.human)offersFor(w,c);
     if(w.week===P||w.week===WINDOW-1)fillSquads(w);if(w.week===WINDOW-1)w.inbox=[]}
+  else if(w.week%16===1)for(const c of w.clubs)if(c.human)offersFor(w,c);
   if(rd<0){let on=new Set;if(cupNow(w)){const ro=w.cup.r;on=new Set(w.cup.tie.flat());cupRound(w,(h,a)=>{const H=club(w,h),A=club(w,a),hu=H.human||A.human,m=shootout((hu&&onMatch?.(w,H,A,'cup'))||playAll(createMatch(r,lineupFor(w,H),lineupFor(w,A))),r);applyResult(w,m,null);if(hu)w.last={...summary(w,m,H.human?H:A,false),cup:ro+1};return m})}
     friendlies(w,onMatch,on)}
   else{
@@ -107,19 +108,19 @@ export function endSeason(w){
   endLoans(w);
   // idade, aposentadoria, contratos
   w.season++;
-  for(const p of w.free){if(p.age>32||r.chance(.45)||p.s<34)p.gone=1}w.free=w.free.filter(p=>!p.gone||(w.players.delete(p.id),w.names.delete(p.n),0));
+  for(const p of w.free){if(!p.pre&&(p.age>32||r.chance(.45)||p.s<34))p.gone=1}w.free=w.free.filter(p=>!p.gone||(w.players.delete(p.id),w.names.delete(p.n),0));
   for(const p of w.players.values()){p.age++;p.tot[0]+=p.ap;p.tot[1]+=p.go;p.tot[2]+=p.as;p.ap=p.go=p.as=p.rt=0;p.en=100;p.inj=Math.max(0,p.inj-6);p.ban=0;
     const a=p.pos==='GK'?p.age-3:p.age;if(a>=33&&r.chance((a-32)*.17)||a>=39){const c=club(w,p.club);if(c)c.squad.splice(c.squad.indexOf(p),1);else w.free.splice(w.free.indexOf(p),1);if(p.tot[0]>1000&&p.s>62)news(w,'retire',{p:p.n,c:p.club,ap:p.tot[0],go:p.tot[1]});w.players.delete(p.id);w.names.delete(p.n)}}
   for(const c of w.clubs){
     c.str=squadStrength(c.squad);const drop=p=>{c.squad.splice(c.squad.indexOf(p),1);p.club=0;p.ct=0;w.free.push(p)};
     // no clube do jogador, o assistente renova com a mesma regra, se a renovação automática estiver ligada
-    if(!c.human||c.autoRenew!==false){for(const p of[...c.squad]){if(p.ct>=w.season)continue;const i=starters(c,p.pos).indexOf(p),keep=i<DEPTH[p.pos]&&(p.s>c.str-11||p.age<21)&&p.age<35,big=p.s>c.str+7&&r.chance(.6);
+    if(!c.human||c.autoRenew!==false){for(const p of[...c.squad]){if(p.pre)p.ct=Math.max(p.ct,w.season);if(p.ct>=w.season)continue;const i=starters(c,p.pos).indexOf(p),keep=i<DEPTH[p.pos]&&(p.s>c.str-11||p.age<21)&&p.age<35,big=p.s>c.str+7&&r.chance(.6);
         if(keep&&!big){p.wage=wageDemand(c,p);p.ct=w.season+r.int(1,3)}else drop(p)}
       // renovação antecipada de quem cresceu
       for(const p of c.squad)if(p.wage<fairWage(p.s)*.55&&p.s>c.str-2&&r.chance(.6)){p.wage=wageDemand(c,p)*.95;p.ct=Math.max(p.ct,w.season+2)}
-      for(const p of[...c.squad].sort((a,b)=>a.s-b.s))if(c.squad.length>(c.human?MAX_SQUAD:MAX_SQUAD-3)&&starters(c,p.pos).length>3&&(p.age>22||p.pot<c.str-3))drop(p);
+      for(const p of[...c.squad].sort((a,b)=>a.s-b.s))if(c.squad.length>(c.human?MAX_SQUAD:MAX_SQUAD-3)&&!p.pre&&starters(c,p.pos).length>3&&(p.age>22||p.pot<c.str-3))drop(p);
     }
-    else for(const p of[...c.squad])if(p.ct<w.season)drop(p); // contrato vencido: sai de graça, como em qualquer clube
+    else for(const p of[...c.squad])if(p.ct<w.season&&!p.pre)drop(p); // contrato vencido: sai de graça, como em qualquer clube
     const y=youth(w,c,2+(r.chance(c.acad/16)?1:0)).sort((a,b)=>b.pot-a.pot)[0];if(y.pot>86)news(w,'gem',{p:y.n,c:c.id,age:y.age});
     c.cash-=idleTax(c);c.pts0=0;c.pot=clamp(c.pot*Math.exp(r.norm(0,.12))+(30500-c.pot)*.05,18e3,46e3);invest(w,c);
     if(c.coach){c.coach.age++;c.coach.skill=clamp(c.coach.skill+r.norm(c.coach.age<50?.5:-.4,1.5),20,95);if(c.coach.age>67&&!c.human)sack(w,c,0)}
@@ -131,7 +132,7 @@ export function endSeason(w){
 function invest(w,c){
   const rev=revenue(c),r=w.rng;
   if(c.cash<-.3*rev){ // quebrou: dívida renegociada, perde estrutura, craque e pontos
-    w.stat.broke++;c.cash=0;c.pts0=-15;c.train=Math.max(1,c.train-1);c.acad=Math.max(1,c.acad-1);for(const p of[...c.squad].sort((a,b)=>b.wage-a.wage).slice(0,3)){c.squad.splice(c.squad.indexOf(p),1);p.club=0;w.free.push(p)}news(w,'broke',{c:c.id});return}
+    w.stat.broke++;c.cash=0;c.pts0=-15;c.train=Math.max(1,c.train-1);c.acad=Math.max(1,c.acad-1);for(const p of c.squad.filter(p=>!p.pre).sort((a,b)=>b.wage-a.wage).slice(0,3)){c.squad.splice(c.squad.indexOf(p),1);p.club=0;w.free.push(p)}news(w,'broke',{c:c.id});return}
   if(c.human)return;
   if(c.cash<0||fixed(c)>.36*rev){const k=c.train>=c.acad?'train':'acad';if(c[k]>1)c[k]--;return}
   for(let i=0;i<2;i++){const spare=c.cash-.3*rev;if(spare<=0)return;
