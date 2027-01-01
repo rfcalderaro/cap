@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: android
+concurrency: { group: android, cancel-in-progress: true }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,9 +24,21 @@ jobs:
         run: |
           cd android && chmod +x gradlew
           ./gradlew assembleDebug --console=plain 2>&1 | tee /tmp/build.log | tail -60; exit ${PIPESTATUS[0]}
+      - name: Guardar registro da compilação
+        if: always()
+        run: |
+          gh release view ci >/dev/null 2>&1 || gh release create ci --prerelease --title "Registros da compilação" --notes "Uso interno."
+          gh release upload ci /tmp/build.log --clobber
+      - name: Publicar APK
+        if: ${{ hashFiles('app/android/app/google-services.json') != '' }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/Cap.apk
+          gh release view teste >/dev/null 2>&1 || gh release create teste --title "Cap! para Android (teste)" --notes "Baixe o Cap.apk no celular Android e abra para instalar."
+          gh release upload teste /tmp/Cap.apk --clobber
       - name: Abrir no emulador e fotografar
         id: emu
         continue-on-error: true
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -34,14 +46,6 @@ jobs:
           arch: x86_64
           working-directory: app
           script: sh emulador.sh
-      - name: Publicar APK
-        if: ${{ hashFiles('app/android/app/google-services.json') != '' }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/Cap.apk
-          gh release view teste >/dev/null 2>&1 || gh release create teste --title "Cap! para Android (teste)" --notes "Baixe o Cap.apk no celular Android e abra para instalar."
-          gh release upload teste /tmp/Cap.apk --clobber
-      - name: Guardar provas
+      - name: Guardar telas
         if: always()
-        run: |
-          gh release view ci >/dev/null 2>&1 || gh release create ci --prerelease --title "Registros da compilação" --notes "Uso interno."
-          ls /tmp/build.log /tmp/tela*.png /tmp/log.txt 2>/dev/null | xargs gh release upload ci --clobber
+        run: ls /tmp/tela*.png /tmp/log.txt 2>/dev/null | xargs -r gh release upload ci --clobber
