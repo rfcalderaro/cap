@@ -26,7 +26,7 @@ async function start(){
     async login(){try{if(isNative()){const k=await googleToken();await F.signInWithCredential(auth,F.GoogleAuthProvider.credential(k?.idToken,k?.accessToken))}else await F.signInWithPopup(auth,new F.GoogleAuthProvider());close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||'erro')+').')}},
     logout:()=>F.signOut(auth)};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&next&&!locked){const j=next;next=null;clearTimeout(timer);flush(j)}});
-  await ready;if(!info())document.querySelector('.create')&&(await import('./app.js')).redraw();
-  F.onAuthStateChanged(auth,u=>{c.user=u;if(u)sync().then(signedIn).catch(e=>{console.error(e);toast('Não consegui acessar a nuvem. O jogo segue salvo no aparelho.')});else locked=true});
+  await ready;if(!info())document.querySelector('.wel')&&(await import('./app.js')).redraw();
+  F.onAuthStateChanged(auth,u=>{c.user=u;if(u)sync().then(signedIn).catch(e=>{console.error(e);toast('Não consegui acessar a nuvem. O jogo segue salvo no aparelho.');if(!info())signedIn()});else locked=true});
 }
 start().catch(e=>console.error('nuvem',e));

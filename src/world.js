@@ -15,7 +15,7 @@ export function createWorld(seed,{human=null}={}){
     // cidades maiores tendem a começar mais acima, com bastante sorte
     const list=C.clubs.map(c=>({...c,k:c.size+r.norm(0,.8)})).sort((a,b)=>b.k-a.k);
     w.leagues[cc]=Array.from({length:C.divs},()=>[]);
-    list.forEach((d,i)=>{const div=Math.floor(i/N),isH=human&&cc==='BR'&&i===list.length-1;w.leagues[cc][div].push(addClub(w,cc,isH?{...d,...human}:d,div,isH).id)});
+    list.forEach((d,i)=>{const div=Math.floor(i/N),isH=human&&cc===(human.cc||'BR')&&i===list.length-1;w.leagues[cc][div].push(addClub(w,cc,isH?{...d,...human}:d,div,isH).id)});
   }
   for(let i=0;i<40;i++)w.coaches.push(newCoach(w,r.pick(Object.keys(w.leagues)),50));
   return w;

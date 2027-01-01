@@ -1,4 +1,4 @@
-// Copa Cap!: mata-mata com os 56 clubes do Brasil, uma fase por dia, no horário de um amistoso. Empate vai para os pênaltis.
+// Copa Cap!: mata-mata com todos os clubes do país do jogador (56 no Brasil, 28 nos outros, que começam uma fase depois), uma fase por dia, no horário de um amistoso. Empate vai para os pênaltis.
 import {COUNTRIES} from '../data/countries.js';
 import {news} from './news.js';import {advanceTies} from './bracket.js';import {pre} from './config.js';
 export const CUP_AT=[48,96,144,192,240,288],PRIZE=[.1e6,.15e6,.25e6,.4e6,.7e6,1.6e6];
@@ -6,8 +6,8 @@ const k=w=>w.week-pre(w);
 // Sorteia no começo da temporada; um jogo salvo antigo entra na copa se a 1ª fase ainda não passou.
 export function ensureCup(w){
   if(w.cup?.s===w.season||k(w)>CUP_AT[0])return;
-  const ids=w.leagues.BR.flat().sort((a,b)=>w.clubs[b-1].str-w.clubs[a-1].str);
-  w.cup={s:w.season,r:0,bye:ids.slice(0,8),tie:pair(w,ids.slice(8)),past:[],champ:0};
+  const cc=w.clubs.find(c=>c.human)?.cc||'BR',f=w.leagues[cc].length>2?0:1,n=f?4:8,ids=w.leagues[cc].flat().sort((a,b)=>w.clubs[b-1].str-w.clubs[a-1].str);
+  w.cup={s:w.season,f,r:f,bye:ids.slice(0,n),tie:pair(w,ids.slice(n)),past:[],champ:0};
 }
 const pair=(w,ids)=>{const a=w.rng.shuffle([...ids]),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 export const cupAt=(w,r=w.cup.r)=>w.cal?.cup[r]??pre(w)+CUP_AT[r];

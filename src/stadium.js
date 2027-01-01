@@ -1,6 +1,6 @@
 // Clube visto de cima. Cada obra aparece no desenho: lugares viram fileiras, conforto vira cadeira e cobertura,
 // loja vira barracas, gramado vira faixas, treino e base viram campos e prédios.
-import {attendance} from './finance.js';
+import {LOC} from './lang.js';import {attendance} from './finance.js';
 const CX=180,CY=118;
 export const rowsOf=n=>Math.max(1.3,Math.min(8,1+n/5500)); // parte quebrada = fileira ainda em obra
 export function stadium(c,k,o={}){
@@ -28,7 +28,7 @@ export function stadium(c,k,o={}){
   const tree=(x,y,r=6)=>`<circle cx="${x+1.5}" cy="${y+2}" r="${r}" fill="#000" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#3f8f4e"/><circle cx="${x-1.5}" cy="${y-1.5}" r="${r*.5}" fill="#5bb06a"/>`;
   const car=(x,f)=>`<rect x="${x}" y="235.5" width="10" height="5" rx="2" fill="${f}"/>`;
   const bowl=`<g${nw('stad')}${closed?'':` clip-path="url(#${id}b)"`} fill="none" stroke-linecap="butt">${st}<g stroke-linecap="round">${cr}</g></g>`;
-  return `<svg class="std" viewBox="${o.crop?'0 8 360 220':'0 0 360 296'}" role="img" aria-label="Estádio visto de cima, com ${c.stad.toLocaleString('pt-BR')} lugares"><defs><clipPath id="${id}b">${top+bot+(four?left+right:'')}</clipPath>${roofClip?`<clipPath id="${id}r">${roofClip}</clipPath>`:''}</defs><rect width="360" height="296" fill="#1f6b40"/><path d="M0 238h360" stroke="#3b4249" stroke-width="13"/><path d="M0 238h360" stroke="#cfd4d8" stroke-width="1" stroke-dasharray="8 8" opacity=".6"/><path d="M${CX} ${CY}V262" stroke="#8a9299" stroke-width="16"/>${car(40,'#e5484d')+car(96,'#f2f4f5')+car(262,'#f4b400')+car(310,'#4b88c7')}
+  return `<svg class="std" viewBox="${o.crop?'0 8 360 220':'0 0 360 296'}" role="img" aria-label="Estádio visto de cima, com ${c.stad.toLocaleString(LOC)} lugares"><defs><clipPath id="${id}b">${top+bot+(four?left+right:'')}</clipPath>${roofClip?`<clipPath id="${id}r">${roofClip}</clipPath>`:''}</defs><rect width="360" height="296" fill="#1f6b40"/><path d="M0 238h360" stroke="#3b4249" stroke-width="13"/><path d="M0 238h360" stroke="#cfd4d8" stroke-width="1" stroke-dasharray="8 8" opacity=".6"/><path d="M${CX} ${CY}V262" stroke="#8a9299" stroke-width="16"/>${car(40,'#e5484d')+car(96,'#f2f4f5')+car(262,'#f4b400')+car(310,'#4b88c7')}
   ${closed?`<path d="${ring(full+.3)}" fill="#515a61"/>`:`<g clip-path="url(#${id}b)"><path d="${ring(full+.2)}" fill="#515a61"/></g>`}${bowl}<path d="M${CX-68} ${CY-47}h136v94h-136z" fill="#2a7d48"/>${pitch}<g${nw('conf')} fill="none">${roof}</g>${lights}
   ${[[16,24],[34,16,5],[14,52,5],[344,22],[326,14,5],[348,50,5],[14,196],[32,212,5],[346,194],[330,212,5]].map(t=>tree(...t)).join('')}${tr}<g${nw('shop')}>${sh}</g>${ac}</svg>`;
 }

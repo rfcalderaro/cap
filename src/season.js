@@ -98,7 +98,7 @@ export function endSeason(w){
       if(i===0){c.titles.push({s:w.season,d});news(w,'champion',{c:c.id,d})}fansStep(c,i+1,N);
       for(const j of[i-1,i+1])if(t[j]){const o=t[j].id;c.rivals[o]=(c.rivals[o]||0)*.9+(i<4?3:1)+(club(w,o).city===c.city?3:0)}});
     const ps=ids.flatMap(id=>club(w,id).squad),top=ps.reduce((a,b)=>b.go>a.go?b:a),mvp=ps.reduce((a,b)=>b.rt+b.s*.15>a.rt+a.s*.15?b:a);
-    if(d===0||cc==='BR')w.awards.push({s:w.season,cc,d,scorer:[top.n,top.go,top.club],mvp:[mvp.n,+(mvp.rt/Math.max(1,mvp.ap)).toFixed(1),mvp.club]})});
+    if(d===0||cc===(w.clubs.find(c=>c.human)?.cc||'BR'))w.awards.push({s:w.season,cc,d,scorer:[top.n,top.go,top.club],mvp:[mvp.n,+(mvp.rt/Math.max(1,mvp.ap)).toFixed(1),mvp.club]})});
   for(const c of w.clubs)reviewCoach(w,c,.7);
   // acesso e rebaixamento
   for(const cc in w.leagues){const L=w.leagues[cc];const up=[],dn=[];for(let d=0;d<L.length-1;d++){dn[d]=res.tables[cc+d].slice(-MOVE).map(x=>x.id);up[d]=res.tables[cc+(d+1)].slice(0,MOVE).map(x=>x.id)}
