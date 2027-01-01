@@ -1,5 +1,5 @@
 // Login com Google e cópia do jogo na nuvem (Firestore). O jogo comprimido é dividido em partes de até 900 KB.
-import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close,signedIn} from './app.js';import {api,newCode} from './friends.js';import {isNative,googleToken} from './native.js';import {erase} from './erase.js';
+import {FIREBASE} from './config.js';import {info,replace,choose,ready,toast,close,signedIn} from './app.js';import {api,newCode} from './friends.js';import {isNative,googleToken} from './native.js';import {erase} from './erase.js';import {chatApi} from './chat.js';
 const PART=9e5,EVERY=5*60e3;
 export const pack=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 export const unpack=a=>new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -23,7 +23,7 @@ async function start(){
   };
   const c=window.capCloud={user:null,flush:j=>locked?Promise.resolve(false):flush(j),
     push(j){if(!auth.currentUser||locked)return;next=j;clearTimeout(timer);timer=setTimeout(()=>{const j=next;next=null;flush(j)},Math.max(0,last+EVERY-Date.now()))},
-    fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',newCode()+newCode()+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
+    chat:chatApi(F,db,()=>auth.currentUser.uid),fr:api(F,db,()=>auth.currentUser.uid),say:t=>F.setDoc(F.doc(db,'feedback',newCode()+newCode()+Date.now()),{t:t.slice(0,1000),v:1,at:Date.now()}),
     async login(){try{await google();close()}catch(e){console.error(e);if(!/popup-closed|cancel/i.test(e.code+e.message))toast('Não consegui entrar com o Google ('+(e.code||e.message||'erro')+').')}},
     logout:()=>F.signOut(auth),
     // O Google exige um login recente para apagar; se a pessoa escolher outra conta, nada é apagado.

@@ -530,6 +530,37 @@ Conectado: seu time está salvo na nuvem|Connected: your team is saved to the cl
 Conectado, mas não consegui salvar na nuvem.|Connected, but could not save to the cloud.|Conectado, pero no pude guardar en la nube.
 Salvar agora|Save now|Guardar ahora
 Sair da conta|Sign out|Cerrar sesión
+Global|Global|Global
+Mensagem|Message|Mensaje
+Entre com Google para conversar|Sign in with Google to chat|Entra con Google para chatear
+Mande a primeira mensagem|Send the first message|Envía el primer mensaje
+Regras e bloqueados|Rules and blocked|Reglas y bloqueados
+Regras do chat|Chat rules|Reglas del chat
+Respeite todo mundo|Respect everyone|Respeta a todos
+Sem ofensa, ódio ou conteúdo sexual|No insults, hate or sexual content|Sin insultos, odio ni contenido sexual
+Sem telefone, endereço ou links|No phone numbers, addresses or links|Sin teléfonos, direcciones ni enlaces
+Toque na mensagem para bloquear ou denunciar|Tap a message to block or report|Toca un mensaje para bloquear o denunciar
+Bloqueados|Blocked|Bloqueados
+Desbloquear|Unblock|Desbloquear
+Desbloqueado|Unblocked|Desbloqueado
+Aceito as regras|I accept the rules|Acepto las reglas
+Denunciar|Report|Denunciar
+Bloquear|Block|Bloquear
+Apagar mensagem|Delete message|Borrar mensaje
+Mensagem apagada|Message deleted|Mensaje borrado
+Banir do chat|Ban from chat|Expulsar del chat
+Banido do chat|Banned from chat|Expulsado del chat
+Bloqueado. Você não vê mais as mensagens dele.|Blocked. You won't see their messages anymore.|Bloqueado. Ya no verás sus mensajes.
+Denúncia enviada. A mensagem sumiu para você.|Report sent. The message is hidden for you.|Denuncia enviada. El mensaje ya no se te muestra.
+Não consegui apagar agora.|Couldn't delete right now.|No se pudo borrar ahora.
+Espere um pouquinho|Wait a moment|Espera un momento
+Mensagem não enviada. Espere um pouco.|Message not sent. Wait a moment.|Mensaje no enviado. Espera un poco.
+O chat ainda não foi liberado para esta conta.|Chat isn't available for this account yet.|El chat aún no está disponible para esta cuenta.
+Converse com outros técnicos|Talk to other managers|Habla con otros entrenadores
+Chat|Chat|Chat
+Chat da Copa|Cup chat|Chat de la Copa
+Chat da Liga|League chat|Chat de la Liga
+Chat dos Amigos|Friends chat|Chat de Amigos
 Excluir conta|Delete account|Eliminar cuenta
 Excluir conta?|Delete account?|¿Eliminar la cuenta?
 Apaga da nuvem seu time salvo, suas ligas de amigos e seu login. Não dá para desfazer.|Deletes your cloud save, your friends leagues and your sign-in. This can't be undone.|Borra de la nube tu equipo guardado, tus ligas de amigos y tu acceso. No se puede deshacer.

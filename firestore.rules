@@ -25,6 +25,35 @@ service cloud.firestore {
         allow create, update: if member() && request.resource.data.keys().hasOnly(['r']);
       }
     }
+    // Chat. Sala de amigos: só quem participa da liga. Mensagem nova exige 3 segundos desde a anterior e conta não banida.
+    match /chats/{r}/m/{id} {
+      function room() { return r in ['g','cup','BR','EN','ES','IT','DE','FR','PT','AR']
+        || (r.matches('f_[A-Z0-9]{6}') && exists(/databases/$(db)/documents/leagues/$(r.split('_')[1])/members/$(request.auth.uid))); }
+      function mod() { return exists(/databases/$(db)/documents/mods/$(request.auth.uid)); }
+      allow read: if on() && room();
+      allow create: if on() && request.resource.data.keys().hasOnly(['u','n','c','t','at','r']) && request.resource.data.u == request.auth.uid
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 200
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24 && request.resource.data.c is string && request.resource.data.c.size() < 300
+        && request.resource.data.at == request.time && request.resource.data.r == [] && room()
+        && !exists(/databases/$(db)/documents/banned/$(request.auth.uid))
+        && getAfter(/databases/$(db)/documents/talk/$(request.auth.uid)).data.at == request.time;
+      // Denúncia: cada pessoa só acrescenta a si mesma, uma vez.
+      allow update: if on() && room() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+        && !(request.auth.uid in resource.data.r) && request.resource.data.r == resource.data.r.concat([request.auth.uid]);
+      allow delete: if on() && (resource.data.u == request.auth.uid || resource.data.at < request.time - duration.value(30, 'd') || mod());
+    }
+    match /talk/{u} {
+      allow create: if on() && request.auth.uid == u && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow update: if on() && request.auth.uid == u && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && request.time > resource.data.at + duration.value(3, 's');
+      allow delete: if on() && request.auth.uid == u && (resource == null || request.time > resource.data.at + duration.value(3, 's'));
+    }
+    // Moderadores são criados só pelo console do Firebase.
+    match /mods/{u} { allow get: if on() && request.auth.uid == u; }
+    match /banned/{u} {
+      allow get: if on() && request.auth.uid == u;
+      allow create, delete: if on() && exists(/databases/$(db)/documents/mods/$(request.auth.uid));
+    }
     // Opiniões dos testadores: só dá para enviar.
     match /feedback/{id} {
       allow create: if on() && request.resource.data.keys().hasOnly(['t','v','at']) && request.resource.data.t is string && request.resource.data.t.size() <= 1000;
