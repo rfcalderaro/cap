@@ -9,5 +9,6 @@ await click('[data-a=create]');await click('[data-a=bellon]');await click('dialo
 const L=`const C=window.Capacitor.Plugins;`;
 console.log('avisos',await ev(L+`const p=await C.LocalNotifications.getPending();return JSON.stringify([p.notifications.length,p.notifications.slice(0,3).map(x=>x.title+' | '+x.body)])`));
 console.log('amigos',await Promise.race([ev(L+`return JSON.stringify(await C.CapacitorBackgroundRunner.dispatchEvent({label:'com.capfutebol.app.amigos',event:'guardar',details:{u:'x',k:'y',l:'ABC234',t:'{}'}}))`),wait(20000).then(()=>'sem resposta')]));
+console.log('rede',await Promise.race([ev(L+`return JSON.stringify(await C.CapacitorBackgroundRunner.dispatchEvent({label:'com.capfutebol.app.amigos',event:'teste',details:{}}))`),wait(20000).then(()=>'sem resposta')]));
 console.log('limpar',await Promise.race([ev(L+`return JSON.stringify(await C.CapacitorBackgroundRunner.dispatchEvent({label:'com.capfutebol.app.amigos',event:'guardar',details:{u:''}}))`),wait(20000).then(()=>'sem resposta')]));
 ws.close();

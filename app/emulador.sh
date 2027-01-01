@@ -10,5 +10,5 @@ adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P 
 node emulador.mjs > /tmp/jogo.txt 2>&1
 adb exec-out screencap -p > /tmp/tela2.png
 adb shell dumpsys alarm | grep -c "$P" >> /tmp/jogo.txt
-adb logcat -d | grep -iE 'capacitor|AndroidRuntime|chromium|firebase|runner' | tail -400 > /tmp/log.txt
+adb logcat -d | grep -iE 'capacitor|AndroidRuntime|chromium|firebase|runner|KOTLIN FETCH' | tail -400 > /tmp/log.txt
 adb shell pidof $P
