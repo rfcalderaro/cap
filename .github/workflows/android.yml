@@ -23,7 +23,7 @@ jobs:
       - name: Compilar
         run: |
           cd android && chmod +x gradlew
-          ./gradlew assembleDebug --console=plain 2>&1 | tee /tmp/build.log | tail -60; exit ${PIPESTATUS[0]}
+          ./gradlew :app:assembleDebug --console=plain 2>&1 | tee /tmp/build.log | tail -60; exit ${PIPESTATUS[0]}
       - name: Guardar registro da compilação
         if: always()
         run: |

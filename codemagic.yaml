@@ -17,6 +17,8 @@ workflows:
           cat /tmp/apple.env
           npm ci
           npx cap sync ios
+          # Inclui o SDK do Google sempre, sem depender de o Xcode repassar a opção (trait) do pacote.
+          node google.mjs
       - name: Compilar
         script: |
           set -eo pipefail
