@@ -28,7 +28,7 @@ workflows:
             -archivePath /tmp/Cap.xcarchive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" GOOGLE_URL_SCHEME="$SCHEME" | xcbeautify
           A=/tmp/Cap.xcarchive/Products/Applications/App.app
           grep -rqa GIDSignIn "$A" || { echo 'Login do Google ficou fora do app'; exit 1; }
-          test -f "$A/GoogleService-Info.plist" && test -f "$A/public/amigos.js"
+          for f in GoogleService-Info.plist public/amigos.js; do test -f "$A/$f" || { echo "Faltou $f no app"; exit 1; }; done
       - name: Assinar e enviar
         script: |
           set -e
