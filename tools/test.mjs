@@ -34,3 +34,15 @@ import {cupTie,CUP_AT} from '../src/cup.js';import {signSponsor,hasSponsor} from
 const c0=me.cash;assert(signSponsor(w,me,'safe')&&me.cash>c0&&!signSponsor(w,me,'win')&&hasSponsor(w,me));let seen=0;while(w.week<weeks(w)){week(w);if(w.last.cup)seen++}
 assert(seen>=1);assert.deepEqual(w.cup.past.map(x=>x.length),[24,16,8,4,2,1]);assert(w.cup.champ);assert.equal(w.clubs.filter(c=>c.titles.some(t=>t.d===-1)).length,1);
 const m=missions(w);assert.equal(m.length,3);assert.equal(claim(w,1),0);hit(w,'watch');const g=w.gems;assert.equal(claim(w,1),REWARD);assert.equal(claim(w,1),0);assert.equal(w.gems,g+REWARD);assert(load(save(w)).cup.champ);console.log('copa ok',w.clubs[w.cup.champ-1].name,w.cup.past.flat().filter(x=>x[4]).length+' nos pênaltis')}
+
+import {daily,takeDaily,rival,record} from '../src/extras.js';import {captain} from '../src/lineup.js';
+{const w=createWorld(33,{human:{name:'Ex',city:'Natal'}}),me=w.clubs.find(c=>c.human);me.tactic={form:'4-4-2',ment:0};w.gems=0;startSeason(w);const D=(d)=>new Date(2027,0,d,12);
+assert.equal(takeDaily(w,D(1)),1);assert.equal(takeDaily(w,D(1)),0);assert.equal(takeDaily(w,D(2)),1);assert.equal(takeDaily(w,D(3)),2);assert.equal(takeDaily(w,D(5)),1);assert.equal(w.gems,5);
+const rv=rival(w,me);assert(w.leagues.BR[3].includes(rv)&&rv!==me.id);assert(captain(me));const pick=me.squad.at(-1);me.cap=pick.id;assert.equal(captain(me),pick);me.squad.pop();assert(captain(me)&&captain(me)!==pick);me.squad.push(pick);
+w.next=1e12;advance(w,me,1e12+SLOT*40);assert(w.rec.n>=18&&w.rec.w+w.rec.d+w.rec.l===w.rec.n);assert.equal(w.rec.gf,Object.values(w.rec.sc).reduce((a,b)=>a+b,0));console.log('extras ok',w.rec.n,w.rec.best)}
+
+import {balance} from '../src/lineup.js';import {createMatch,playAll} from '../src/match.js';import {Rng} from '../src/rng.js';import {slots} from '../src/lineup.js';
+{const r=new Rng(3),mk=(id,v)=>({club:id,form:'4-4-2',ment:0,bench:[],xi:slots('4-4-2').map((slot,i)=>({slot,p:{id:id*100+i,n:'',pos:slot,s:v[i],en:100,mo:65,tr:[],age:25}}))}),mix=(a,b)=>{const v=Array(11).fill(b);const ix=r.shuffle([...Array(11).keys()]).slice(0,3);for(const i of ix)v[i]=a;return v};
+const duel=(f,n=3000)=>{let w=0,l=0;for(let i=0;i<n;i++){const A=mk(1,Array(11).fill(50)),B=mk(2,f()),h=i%2,m=playAll(createMatch(r,h?A:B,h?B:A)),d=(m.s[0].goals-m.s[1].goals)*(h?1:-1);if(d>0)w++;if(d<0)l++}return[w/n,l/n].map(x=>Math.round(x*100))};
+const ex=duel(()=>mix(60,45)),same=duel(()=>mix(50+8*1.5,50-3*1.5));console.log('equilíbrio ok: parelho x 3 de 60 + 8 de 45',ex,'mesma média',same);assert(ex[0]>ex[1]+15&&same[0]>same[1]+10);
+const up=k=>balance([...Array(3).fill(50+k),...Array(8).fill(50)]).eff;assert(up(15)<up(5)&&balance(Array(11).fill(52)).eff>up(8))}

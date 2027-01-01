@@ -13,3 +13,4 @@ export const sfx={
   save(){if(on())noise(.5,600,.14,.05)},coin(){if(on()){tone(988,.1,.1,'triangle');setTimeout(()=>on()&&tone(1319,.25,.1,'triangle'),90)}}
 };
 export const buzz=p=>{try{if(!mute)navigator.vibrate?.(p)}catch{}};
+sfx.title=()=>{if(!on())return;noise(3,800,.3,.3);[523,523,523,698,880,784,698,880,1047].forEach((f,i)=>setTimeout(()=>on()&&tone(f,.34,.12,'triangle'),i*190))};

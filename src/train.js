@@ -1,5 +1,6 @@
 // Treino: 3 jogadores ao mesmo tempo em cada clube (IA e jogador). A cada partida (30 min) há chance de um atributo subir.
 import {ROUNDS,SLOT_MIN} from './config.js';
+import {autoLineup} from './lineup.js';
 export const SPOTS=3,DAY=24*60/SLOT_MIN;
 // Atributos: guardados como diferença em relação à força, que é a média dos cinco. Todos começam equilibrados.
 const BASE=[-2,-1,0,1,2];
@@ -15,7 +16,7 @@ export function trainTick(p,r){
 }
 // Limpa vagas de quem saiu do clube.
 export const tidy=c=>{const L=spots(c);if(L.some(x=>!c.squad.some(p=>p.id===x.p)))c.trn=L.filter(x=>c.squad.some(p=>p.id===x.p));return c.trn};
-export const candidates=c=>{const on=new Set(tidy(c).map(x=>x.p)),v=p=>(p.pot-p.s)*(p.age<24?1.5:p.age<28?1:.4);return c.squad.filter(p=>canTrain(p)&&!on.has(p.id)&&!p.loan).sort((a,b)=>v(b)-v(a))};
+export const candidates=c=>{const on=new Set(tidy(c).map(x=>x.p)),xi=autoLineup(c.squad,'4-4-2').xi.map(x=>x.p),m=xi.reduce((t,p)=>t+p.s,0)/(xi.length||1),low=new Map(xi.map(p=>[p,1+.1*Math.max(-7,Math.min(8,m-p.s))])),v=p=>(p.pot-p.s)*(p.age<24?1.5:p.age<28?1:.4)*(low.get(p)??1);return c.squad.filter(p=>canTrain(p)&&!on.has(p.id)&&!p.loan).sort((a,b)=>v(b)-v(a))};
 // Horários que faltam para poder trocar; 0 = livre. Dá para corrigir a escolha até a próxima partida.
 export const lock=(w,x)=>{const t=(w.tick||0)-x.at;return x.b===undefined&&!t?0:Math.max(0,DAY-t)};
 export function choose(w,c,p,old){

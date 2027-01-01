@@ -1,19 +1,19 @@
-import {eff} from './lineup.js';import {attrs} from './train.js';
+import {eff,CAP,balance} from './lineup.js';import {attrs} from './train.js';
 // Motor minuto a minuto. É o mesmo para partidas entre IAs e para a do jogador, sem bônus para ninguém.
 // lineup: {form, xi:[{p,slot}], bench:[p], ment:-1|0|1}
 const W={att:{GK:0,CB:.1,FB:.45,DM:.4,AM:1.2,FW:1.7},mid:{GK:0,CB:.2,FB:.5,DM:1.3,AM:1.2,FW:.2},def:{GK:0,CB:1.7,FB:1.1,DM:1,AM:.2,FW:.05}};
 const SHOT={GK:0,CB:.5,FB:.4,DM:.6,AM:1.7,FW:3.6},PASS={GK:.1,CB:.3,FB:1.2,DM:1.1,AM:2.4,FW:1};
 const has=(p,t)=>p.tr.includes(t);
 function rate(sd){
-  let a=0,m=0,d=0,gk=20,lead=0;
-  for(const x of sd.xi){const e=x.p.s*0+eff(x.p,x.slot);if(x.slot==='GK')gk=e;a+=W.att[x.slot]*(e-45+(has(x.p,'speedster')?1.5:0));m+=W.mid[x.slot]*(e-45+(has(x.p,'engine')||has(x.p,'playmaker')?1.5:0));d+=W.def[x.slot]*(e-45+(has(x.p,'wall')?2:0));if(has(x.p,'leader'))lead=.5}
+  let a=0,m=0,d=0,gk=20,lead=0;const bl=balance(sd.xi.map(x=>x.p.s)).loss;
+  for(const x of sd.xi){const e=eff(x.p,x.slot)*(x.p.id===sd.cap?CAP:1)-bl;if(x.slot==='GK')gk=e;a+=W.att[x.slot]*(e-45+(has(x.p,'speedster')?1.5:0));m+=W.mid[x.slot]*(e-45+(has(x.p,'engine')||has(x.p,'playmaker')?1.5:0));d+=W.def[x.slot]*(e-45+(has(x.p,'wall')?2:0));if(has(x.p,'leader'))lead=.5}
   // divisores fixos: jogar com menos homens num setor enfraquece o setor
   sd.a=45+a/7+lead;sd.m=45+m/7+lead;sd.d=45+d/7.5+lead;sd.gk=gk;
   let na=0,nd=0;for(const x of sd.xi){na+=W.att[x.slot];nd+=W.def[x.slot]}
   sd.na=na;sd.nd=nd;
 }
 export function createMatch(r,home,away,{neutral=false}={}){
-  const mk=(l,i)=>({club:l.club,form:l.form,ment:l.ment||0,xi:l.xi.map(x=>({...x})),bench:l.bench.slice(),on:new Map(l.xi.map(x=>[x.p.id,0])),mins:new Map(),subs:5,goals:0,shots:0,home:i===0&&!neutral});
+  const mk=(l,i)=>({club:l.club,cap:l.cap||0,form:l.form,ment:l.ment||0,xi:l.xi.map(x=>({...x})),bench:l.bench.slice(),on:new Map(l.xi.map(x=>[x.p.id,0])),mins:new Map(),subs:5,goals:0,shots:0,home:i===0&&!neutral});
   const m={r,min:0,s:[mk(home,0),mk(away,1)],ev:[],done:false};m.s.forEach(rate);return m;
 }
 export const refresh=m=>m.s.forEach(rate);
@@ -36,7 +36,7 @@ export function step(m,auto=[true,true]){
     const A=m.s[i],B=m.s[1-i];
     if(r.chance(xgMin(A,B)*3.3)){ // chance criada; ~30% vira gol
       const sh=r.weighted(A.xi,x=>SHOT[x.slot]*Math.exp((x.p.s-60)*.02)*Math.exp(attrs(x.p)[2]*.03)*(has(x.p,'finisher')?1.2:1)),p=sh.p;A.shots++;
-      const late=m.min>75&&has(p,'clutch')?.04:0,skill=.303*Math.exp(.012*(eff(p,sh.slot)-B.gk))+(has(p,'finisher')?.025:0)+late;
+      const late=m.min>75&&has(p,'clutch')?.04:0,skill=.303*Math.exp(.012*(eff(p,sh.slot)*(p.id===A.cap?CAP:1)-B.gk))+(has(p,'finisher')?.025:0)+late;
       if(r.next()<skill){A.goals++;let as=null;if(r.chance(.7)&&A.xi.length>1)as=r.weighted(A.xi.filter(x=>x!==sh),x=>PASS[x.slot]*Math.exp(attrs(x.p)[1]*.03)*(has(x.p,'playmaker')?1.3:1)).p;m.ev.push({t:'goal',min:m.min,i,p,as})}
       else m.ev.push({t:r.chance(.5)?'save':'miss',min:m.min,i,p});
     }

@@ -1,8 +1,8 @@
 // Campinho animado da partida. Só desenha o que o motor decidiu; não muda o resultado.
 const X={GK:.04,CB:.2,FB:.24,DM:.36,AM:.5,FW:.62},TAU=Math.PI*2;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),far=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
-// Cores bem diferentes entre si e do gramado.
-export function kits(h,a){const G='#1b6b3f',ok=(c,o)=>far(c,G)>90&&(!o||far(c,o)>130),pick=(k,o)=>[k.c1,k.c2,'#ffffff','#101113','#f4b400'].find(c=>ok(c,o));const H=pick(h);return[H,pick(a,H)]}
+// Cores bem diferentes entre si e do gramado. O visitante troca de camisa se as duas forem parecidas; o time do jogador (own) nunca troca por isso.
+export function kits(h,a,own=0){const G='#1b6b3f',ok=(c,o)=>far(c,G)>70&&(!o||far(c,o)>130),pick=(k,o)=>{if(ok(k.c1,o))return k;if(ok(k.c2,o))return{...k,c1:k.c2,c2:k.c1};return{t:'plain',c1:['#ffffff','#101113','#f4b400'].find(c=>ok(c,o)),c2:'#888888'}};if(own){const A=pick(a);return[pick(h,A.c1),A]}const H=pick(h);return[H,pick(a,H.c1)]}
 export function createPitch(cv,m,[ch,ca]){
   const g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,pos=new Map(),ball={x:.5,y:.5,tx:.5,ty:.5,own:null},conf=[];let raf=0,last=0,t0=0,timers=[],flash=0,dead=false;
   const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -16,7 +16,7 @@ export function createPitch(cv,m,[ch,ca]){
     g.strokeStyle='#ffffff66';g.lineWidth=1.5;g.strokeRect(pad,pad,w,h);g.beginPath();g.moveTo(W/2,pad);g.lineTo(W/2,H-pad);g.stroke();g.beginPath();g.arc(W/2,H/2,h*.16,0,TAU);g.stroke();
     for(const s of[0,1]){g.strokeRect(s?x(.86):pad,y(.22),w*.14,h*.56);g.strokeRect(s?x(.95):pad,y(.37),w*.05,h*.26);g.fillStyle='#ffffffcc';g.fillRect(s?W-pad:pad-5,y(.42),5,h*.16)}
     const on=new Set;m.s.forEach((s,i)=>{for(const q of s.xi){on.add(q.p.id);const[tx,ty]=ball.own===q.p.id?[ball.px,ball.py]:home(i,q,t);let p=P(q);if(!p)pos.set(q.p.id,p={x:tx,y:ty});const k=1-Math.exp(-dt*(ball.own===q.p.id?7:3));p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;
-      g.beginPath();g.arc(x(p.x),y(p.y),q.slot==='GK'?6.5:7.5,0,TAU);g.fillStyle=i?ca:ch;g.fill();g.lineWidth=q.slot==='GK'?3:1.5;g.strokeStyle=q.slot==='GK'?'#f4b400':'#00000066';g.stroke()}});
+      g.beginPath();const R=8,X0=x(p.x),Y0=y(p.y),K=i?ca:ch;g.arc(X0,Y0,R,0,TAU);g.fillStyle=K.c1;g.fill();if(K.t!=='plain'){g.save();g.clip();g.fillStyle=g.strokeStyle=K.c2;g.lineWidth=4;if(K.t==='half')g.fillRect(X0,Y0-R,R,2*R);else{g.beginPath();if(K.t==='stripes'){g.moveTo(X0,Y0-R);g.lineTo(X0,Y0+R)}else if(K.t==='hoops'){g.moveTo(X0-R,Y0);g.lineTo(X0+R,Y0)}else{g.moveTo(X0-R,Y0-R);g.lineTo(X0+R,Y0+R)}g.stroke()}g.restore();g.beginPath();g.arc(X0,Y0,R,0,TAU)}g.lineWidth=q.slot==='GK'?3:1.5;g.strokeStyle=q.slot==='GK'?'#f4b400':'#00000066';g.stroke()}});
     for(const id of pos.keys())if(!on.has(id))pos.delete(id);
     const o=ball.own&&pos.get(ball.own);if(o){ball.tx=o.x+.012;ball.ty=o.y+.02}
     const k=1-Math.exp(-dt*(ball.own?9:13));ball.x+=(ball.tx-ball.x)*k;ball.y+=(ball.ty-ball.y)*k;

@@ -2,7 +2,7 @@ import {clamp} from './rng.js';
 import {youth,newCoach} from './world.js';
 import {N,ROUNDS,MOVE,TURNS,WINDOW,pre} from './config.js';
 import {ensureCup,cupNow,cupRound,shootout,winner} from './cup.js';export {pre};
-import {autoLineup,squadStrength,pickLineup} from './lineup.js';
+import {autoLineup,squadStrength,pickLineup,captain} from './lineup.js';
 import {createMatch,playAll} from './match.js';
 import {growWeek,fairWage,POS} from './players.js';
 import {trainClub} from './train.js';
@@ -26,15 +26,15 @@ export function startSeason(w){
 }
 export const sorted=t=>[...t].sort((a,b)=>b.pts-a.pts||b.w-a.w||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.id-b.id);
 export function lineupFor(w,c){
-  if(c.human&&c.tactic){return{club:c.id,ment:c.tactic.ment,...pickLineup(c.squad,c.tactic.form,c.tactic.xi)}}
+  if(c.human&&c.tactic){return{club:c.id,cap:captain(c)?.id,ment:c.tactic.ment,...pickLineup(c.squad,c.tactic.form,c.tactic.xi)}}
   const P=PERS[c.coach.pers],a=autoLineup(c.squad,P.form[0]),b=autoLineup(c.squad,P.form[1]),v=l=>l.xi.reduce((t,x)=>t+x.p.s,0);
-  return{club:c.id,ment:P.ment,...(v(a)>=v(b)?a:b)};
+  return{club:c.id,cap:captain(c)?.id,ment:P.ment,...(v(a)>=v(b)?a:b)};
 }
 export function applyResult(w,m,key){
   const [A,B]=m.s;if(key){const t=w.tables[key],ra=t.find(x=>x.id===A.club),rb=t.find(x=>x.id===B.club);
   for(const[x,y,g,h]of[[ra,rb,A.goals,B.goals],[rb,ra,B.goals,A.goals]]){x.p++;x.gf+=g;x.ga+=h;if(g>h){x.w++;x.pts+=3}else if(g===h){x.d++;x.pts++}else x.l++}}
   for(const e of m.ev){if(e.t==='goal'){e.p.go++;if(e.as)e.as.as++}if(e.t==='red')e.p.ban=2;if(e.t==='injury'){e.p.inj=Math.max(1,Math.round(w.rng.range(1,5)**(e.p.tr.includes('glass')?1.6:1.25)));e.p.en=Math.min(e.p.en,70)}}
-  m.s.forEach((s,i)=>{const d=s.goals-m.s[1-i].goals,c=club(w,s.club);for(const[id,mn]of s.mins){const p=w.players.get(id);if(mn>0){p.ap++;p.wkm=mn/90;p.rt+=6+clamp(d,-2,2)*.25+(p.s-c.str)*.04}p.mo=clamp(p.mo+(d>0?3:d<0?-3:0),10,100)}for(const e of m.ev)if(e.t==='goal'&&e.i===i){e.p.rt+=.9;if(e.as)e.as.rt+=.5}
+  m.s.forEach((s,i)=>{const d=s.goals-m.s[1-i].goals,c=club(w,s.club),cb=s.mins.get(s.cap)>0?(w.players.get(s.cap)?.tr.includes('leader')?1.6:.8):0;for(const[id,mn]of s.mins){const p=w.players.get(id);if(mn>0){p.ap++;p.wkm=mn/90;p.rt+=6+clamp(d,-2,2)*.25+(p.s-c.str)*.04}p.mo=clamp(p.mo+(d>0?3:d<0?-3:0)+cb,10,100)}for(const e of m.ev)if(e.t==='goal'&&e.i===i){e.p.rt+=.9;if(e.as)e.as.rt+=.5}
     c.form=((c.form||'')+(d>0?'W':d<0?'L':'D')).slice(-5)});
 }
 // Uma semana: janela de mercado na pré-temporada, depois rodada, treino e contas.
