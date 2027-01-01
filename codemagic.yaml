@@ -13,8 +13,10 @@ workflows:
       - name: Preparar
         script: |
           set -e
-          node apple.mjs /tmp/chave.p8 > /tmp/apple.env && cat /tmp/apple.env
-          npm ci && npx cap sync ios
+          node apple.mjs /tmp/chave.p8 > /tmp/apple.env
+          cat /tmp/apple.env
+          npm ci
+          npx cap sync ios
       - name: Compilar
         script: |
           set -eo pipefail
