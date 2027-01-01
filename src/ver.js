@@ -1,2 +1,2 @@
 // Gerado por tools/ver.mjs.
-export const V='2027-01-01T13:24:46';
+export const V='2027-01-01T13:26:32';

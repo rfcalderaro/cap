@@ -23,12 +23,14 @@ jobs:
       - name: Compilar
         run: |
           cd android && chmod +x gradlew
-          ./gradlew :app:assembleDebug --console=plain 2>&1 | tee /tmp/build.log | tail -60; exit ${PIPESTATUS[0]}
+          ./gradlew :app:assembleDebug :app:bundleRelease --console=plain 2>&1 | tee /tmp/build.log | tail -60; exit ${PIPESTATUS[0]}
       - name: Guardar registro da compilação
         if: always()
         run: |
           gh release view ci >/dev/null 2>&1 || gh release create ci --prerelease --title "Registros da compilação" --notes "Uso interno."
           gh release upload ci /tmp/build.log --clobber
+          # Pacote da Play, sem assinatura: é assinado fora do repositório, com a chave de envio.
+          A=android/app/build/outputs/bundle/release/app-release.aab; [ ! -f $A ] || gh release upload ci $A --clobber
       - name: Publicar APK
         if: ${{ hashFiles('app/android/app/google-services.json') != '' }}
         run: |

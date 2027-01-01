@@ -37,7 +37,8 @@ android {
             signingConfig signingConfigs.teste
         }
         release {
-            minifyEnabled true
+            // Sem encolher: o verificador da liga usa código nativo que o R8 removeria.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
