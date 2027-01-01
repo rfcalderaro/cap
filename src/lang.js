@@ -493,10 +493,9 @@ Pronto|Done|Listo
 Escolher formação|Choose formation|Elegir formación
 Próximo rival|Next rival|Próximo rival
 Ver a melhor|Show the best|Ver la mejor
-Boa|Good|Buena
-Ruim|Bad|Mala
 Chance de vencer este jogo.|Chance to win this game.|Probabilidad de ganar este partido.
-Cada formação vence duas e perde de duas. Jogue para descobrir.|Each formation beats two and loses to two. Play to find out.|Cada formación gana a dos y pierde con dos. Juega para descubrirlo.
+Suas vitórias contra #.|Your wins against #.|Tus victorias contra #.
+# de #|# of #|# de #
 Faltam esmeraldas.|Not enough emeralds.|Faltan esmeraldas.
 Próximo: #|Next: #|Próximo: #
 Entre com Google|Sign in with Google|Entra con Google

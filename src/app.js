@@ -4,7 +4,7 @@ import {COUNTRIES} from '../data/countries.js';import {crestSvg,SHAPES,PATTERNS,
 import {edge,captain,CAP,balance,FORMATIONS,slots,pickLineup,eff,available} from './lineup.js';import {createMatch,step,substitute,setMentality} from './match.js';
 import {wageRoom,askPrice,userBid,willing,wageDemand,acceptOffer,haggle,loanOut,foreign,MAX_FOREIGN} from './market.js';import {revenue,wages,fixed,attendance,upgradeCost,stadCost,workCost,WMAX,upkeep,prize,sponsorOffers,signSponsor,hasSponsor} from './finance.js';
 import {face,shirt,kitOf,KITS} from './face.js';import {daily,takeDaily,DAILY,rival,DERBY,mvp,record} from './extras.js';import {resultImage,shareImage} from './share.js';import {stadium} from './stadium.js';import {snapshot,table as frTable,nextRound,cleanCode,lineup as frLineup,MAXL,PRIZE_W,weekOf,roundTime} from './friends.js';import {isNative,alertsOn,alertsAsked,setAlerts,wants,want,watchFriends,schedule,shareText} from './native.js';import {createPitch,kits} from './pitch.js';import {sfx,buzz,muted,toggleMute} from './sound.js';import {cupTie,cupNow,inCup,cupWait,ensureCup,shootout,PRIZE,CUP_AT} from './cup.js';import {missions,claim,hit,REWARD} from './missions.js';
-import {nextGame,rivalOf,formOf,chances,scouted,scout,learn,known} from './duel.js';import {nextStep,signings} from './assist.js';import {SPOTS,stats,canTrain,tidy,candidates,lock,choose as pickTrain,fillSpots,pending,boost,boostLock} from './train.js';
+import {nextGame,rivalOf,formOf,chances,scouted,scout,record as past} from './duel.js';import {nextStep,signings} from './assist.js';import {SPOTS,stats,canTrain,tidy,candidates,lock,choose as pickTrain,fillSpots,pending,boost,boostLock} from './train.js';
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let w=null,me=null,tab='home',ui={cc:'BR',div:3,sort:'pos',mk:{pos:'',max:'cash',age:'',scope:'buy'},wv:'table',open:{}},live=null;
@@ -253,8 +253,8 @@ const mini=(f,s=40)=>{const r=f.split('-').map(Number),y=i=>28-i*10;return `<svg
 function formSheet(){
   const g=myGame(),o=g?.f&&rivalOf(w,me,g),of=o&&formOf(w,me,g,o),sc=o&&scouted(w),ch=sc?chances(w,me,g):[],best=ch[0]?.form;
   sheet(`<h2>Formação</h2>${o?`<div class="rv2">${crest(o,44)}<span><small>Próximo rival</small><b>${esc(o.name)}</b></span>${mini(of,48)}<b>${of}</b></div>${sc?'':`<button class="wide" data-a="fscout" ${w.gems<1?'disabled':''}>${ic('eye')} Ver a melhor ${ic('gem',18)} 1</button>`}`:''}
-  <div class="fl5">${Object.keys(FORMATIONS).map(f=>{const k=o?known(w,f,of):0,c=ch.find(x=>x.form===f);return `<button data-a="setform" data-k="${f}" aria-pressed="${f===me.tactic.form}">${mini(f,48)}<b>${f}</b>${c?`<span class="${f===best?'pos':'mut'}">${f===best?ic('star',18)+' ':''}${Math.round(c.win*100)}%</span>`:k?`<span class="${k>0?'pos':'neg'}">${ic(k>0?'up':'down',18)} ${k>0?'Boa':'Ruim'}</span>`:''}</button>`}).join('')}</div>
-  <p class="mut">${sc?'Chance de vencer este jogo.':'Cada formação vence duas e perde de duas. Jogue para descobrir.'}</p><div class="acts"><button class="pri" data-a="close">Pronto</button></div>`);
+  <div class="fl5">${Object.keys(FORMATIONS).map(f=>{const k=o&&past(w,f,of),c=ch.find(x=>x.form===f);return `<button data-a="setform" data-k="${f}" aria-pressed="${f===me.tactic.form}">${mini(f,48)}<b>${f}</b>${c?`<span class="${f===best?'pos':'mut'}">${f===best?ic('star',18)+' ':''}${Math.round(c.win*100)}%</span>`:k?`<span class="hp"><b>${k.pct}%</b><small>${k.w} de ${k.n}</small></span>`:o?'<span class="mut">–</span>':''}</button>`}).join('')}</div>
+  <p class="mut">${sc?'Chance de vencer este jogo.':`Suas vitórias contra ${of||'o rival'}.`}</p><div class="acts"><button class="pri" data-a="close">Pronto</button></div>`);
 }
 // ---------- partida ----------
 function startMatch(){

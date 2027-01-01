@@ -1,5 +1,5 @@
 // Duelo de formações: cada uma leva vantagem sobre duas e perde para outras duas (tabela em lineup.js). Vale para todos os times.
-import {FORMATIONS,edge} from './lineup.js';import {createMatch,expGoals} from './match.js';import {round,weeks,lineupFor,friendlyLineup,friendlyRival} from './season.js';import {cupNow,cupTie} from './cup.js';
+import {FORMATIONS} from './lineup.js';import {createMatch,expGoals} from './match.js';import {round,weeks,lineupFor,friendlyLineup,friendlyRival} from './season.js';import {cupNow,cupTie} from './cup.js';
 export function nextGame(w,me){
   if(w.week>=weeks(w))return null;if(cupNow(w)&&cupTie(w,me.id))return{f:cupTie(w,me.id),fr:0,cup:1};const r=round(w);
   if(r<0)return{f:[me.id,friendlyRival(w,me).id],fr:1};return{f:w.fix[me.cc+me.div][r]?.find(f=>f.includes(me.id)),fr:0};
@@ -19,6 +19,6 @@ export function chances(w,me,g){
 const key=w=>w.season+'.'+w.week;
 export const scouted=w=>w.sct?.k===key(w);
 export function scout(w){if(scouted(w))return true;if(!(w.gems>0))return false;w.gems--;w.sct={k:key(w)};return true}
-// O que o jogador já descobriu jogando: 1 boa, -1 ruim, undefined ainda não sabe.
-export const learn=(w,a,b)=>{if(a&&b&&a!==b)(w.kn??={})[a+'>'+b]=1};
-export const known=(w,a,b)=>a===b?0:w.kn?.[a+'>'+b]||w.kn?.[b+'>'+a]?edge(a,b):undefined;
+// Histórico do jogador: vitórias de cada formação contra cada formação. [jogos, vitórias]
+export const learn=(w,a,b,won)=>{if(!a||!b)return;const k=a+'>'+b,x=Array.isArray(w.kn?.[k])?w.kn[k]:[0,0];(w.kn??={})[k]=[x[0]+1,x[1]+(won?1:0)]};
+export const record=(w,a,b)=>{const x=w.kn?.[a+'>'+b];return Array.isArray(x)?{n:x[0],w:x[1],pct:Math.round(100*x[1]/x[0])}:null};
