@@ -24,6 +24,6 @@ export function future(w,me,list,now=Date.now(),on=()=>true){
       for(const x of l)if(x.cup)r.push(tr('Copa Cap!')+': '+sc(x));if(!z.cup)r.push(tr('Último jogo')+': '+sc(z))}
     if(on('o')&&of.length){const f=of[0];r.push(tr(of.length>1?`${of.length} propostas novas`:f.give?`${nm(f.club)} quer trocar por ${f.n}`:`${nm(f.club)} oferece ${money(f.cash)} por ${f.n}`))}
     if(on('r')&&z.nx)r.push(tr(`Próximo: ${nm(z.nx[0])} (${z.nx[1]})`));
-    if(r.length)o.push({id:1000+l[0].i,at,title:tr(on('r')?'Resumo dos jogos':'Propostas'),body:r.join('\n')})}
+    if(r.length)o.push({id:5000+l[0].i,at,title:tr(on('r')?'Resumo dos jogos':'Propostas'),body:r.join('\n')})}
   return o;
 }

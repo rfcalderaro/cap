@@ -433,7 +433,7 @@ document.addEventListener('input',e=>{if(e.target.id==='nm'){nw.name=e.target.va
 export async function boot(json){
   try{const t=localStorage.capTheme;if(t)document.documentElement.dataset.theme=t}catch{}
   try{json??=await store.get('save')}catch(e){console.error(e)}
-  if(json){w=load(json);me=w.clubs.find(c=>c.human);ui.cc=me.cc;ui.div=me.div;ensureCup(w);w.next??=Date.now()+SLOT;align(w);if(Date.now()>=w.next+9e4){busy=true;try{await catchUp()}finally{busy=false}}else{render();summaries()}}
+  if(json){w=load(json);me=w.clubs.find(c=>c.human);ui.cc=me.cc;ui.div=me.div;ensureCup(w);w.next??=Date.now()+SLOT;align(w);if(Date.now()>=w.next+9e4){busy=true;try{await catchUp()}finally{busy=false}}else{render();summaries()}schedule(w,me,save(w))}
   else render();
 }
 // ---------- nuvem ----------
@@ -447,10 +447,13 @@ startLang();
 export const ready=boot().catch(e=>{console.error(e);app.innerHTML='<p class="wait">Não consegui abrir o jogo salvo.</p>'});
 // ---------- atualização ----------
 // O celular guarda os arquivos por um tempo. Se o site tem versão nova, baixa tudo de novo e recarrega.
-let upAt=0;
+// Com partida ou janela aberta, espera terminar e então recarrega.
+let upAt=0,fresh='';const free=()=>!(live||busy||nw?.name||nw?.city||dlg.open||document.activeElement?.value);
 async function update(){
-  if(Date.now()-upAt<6e4||live||busy||nw?.name||nw?.city||dlg.open)return;upAt=Date.now();
+  if(fresh||Date.now()-upAt<6e4)return;upAt=Date.now();
   try{const r=await fetch('v.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=await r.json();if(n.v===V||sessionStorage.capUp===n.v)return;
-    const ok=await Promise.all(n.f.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok)));if(!ok.every(Boolean)||live||busy||nw?.name||nw?.city||dlg.open)return;sessionStorage.capUp=n.v;await sv;location.reload()}catch(e){console.warn('atualização',e)}
+    const ok=await Promise.all(n.f.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok)));if(ok.every(Boolean)){fresh=n.v;await swap()}}catch(e){console.warn('atualização',e)}
 }
+async function swap(){if(!fresh||document.hidden||!free())return;await sv;if(!free())return;sessionStorage.capUp=fresh;location.reload()}
+setInterval(swap,3000);
 ready.then(update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
