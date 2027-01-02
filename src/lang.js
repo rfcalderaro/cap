@@ -476,7 +476,9 @@ GOL!|GOAL!|¡GOL!
 , #, desde a temporada #.|, #, since season #.|, #, desde la temporada #.
 Jogador|Player|Jugador
 Computador|Computer|Computadora
-Resultado dos jogos|Match results|Resultados
+Resumo a cada 3 horas|Summary every 3 hours|Resumen cada 3 horas
+Resumo dos jogos|Match summary|Resumen de partidos
+Último jogo|Last match|Último partido
 Liga dos amigos|Friends league|Liga de amigos
 Copa, treino e prêmios|Cup, training and prizes|Copa, entreno y premios
 Libere os avisos nos ajustes do celular.|Allow alerts in your phone settings.|Permite los avisos en los ajustes del móvil.
